@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Menu, X, ChevronDown, ArrowUpRight, Mail, ExternalLink } from "lucide-react";
+import { Menu, X, ArrowUpRight, Mail } from "lucide-react";
 import Lenis from "lenis";
 import { ProgressiveBlur } from "./components/ui/progressive-blur";
 import { Gallery4, type Gallery4Item } from "./components/ui/gallery4";
