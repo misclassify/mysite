@@ -170,7 +170,7 @@ const projectItems: Gallery4Item[] = [
     title: "The Backstreets",
     description:
       "a welcoming, community-focused discord server built around connection and conversation. i manage structure, staffing, moderation, and events to keep it welcoming and inclusive.",
-    href: "#",
+    href: "https://discord.gg/Gjtnz7KBA",
     image:
       "/images/backstreets.webp",
   },
@@ -179,7 +179,7 @@ const projectItems: Gallery4Item[] = [
     title: "nirblx Manager",
     description:
       "i handle commission requests, client messages, and scheduling for nirblx. i make sure inquiries are organized, responses are quick, and project communication stays smooth and professional.",
-    href: "#",
+    href: "https://discord.com/users/950616786657771600",
     image:
       "/images/nirblx.webp",
   },
@@ -188,18 +188,18 @@ const projectItems: Gallery4Item[] = [
     title: "GhostieSMP",
     description:
       "a cross-play smp for the badboyhalo community. i worked with other admins to manage papermc setup, maintain plugins (including geysermc), optimize performance, and handle player support.",
-    href: "#",
+    href: "https://twitter.com/ghostiesmp",
     image:
       "/images/ghostiesmp.webp",
   },
 ];
 
 const links = [
-  { label: "Twitter", href: "https://twitter.com", icon: <FaXTwitter size={18} /> },
-  { label: "Bluesky", href: "https://bsky.app", icon: <FaBluesky size={18} /> },
-  { label: "YouTube", href: "https://youtube.com", icon: <FaYoutube size={18} /> },
-  { label: "Twitch", href: "https://twitch.tv", icon: <FaTwitch size={18} /> },
-  { label: "Discord", href: "https://discord.com", icon: <FaDiscord size={18} /> },
+  { label: "Twitter", href: "https://twitter.com/misclassifyy", icon: <FaXTwitter size={18} /> },
+  { label: "Bluesky", href: "https://bsky.app/profile/misclassify.org", icon: <FaBluesky size={18} /> },
+  { label: "YouTube", href: "https://youtube.com/@misclassify", icon: <FaYoutube size={18} /> },
+  { label: "Twitch", href: "https://twitch.tv/misclassify", icon: <FaTwitch size={18} /> },
+  { label: "Discord", href: "https://discord.com/users/787525664809943071", icon: <FaDiscord size={18} /> },
 ];
 
 // ─── Main ────────────────────────────────────────────────────────────────────
