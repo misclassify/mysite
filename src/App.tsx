@@ -170,7 +170,7 @@ const projectItems: Gallery4Item[] = [
     title: "The Backstreets",
     description:
       "a welcoming, community-focused discord server built around connection and conversation. i manage structure, staffing, moderation, and events to keep it welcoming and inclusive.",
-    href: "https://discord.gg/Gjtnz7KBA",
+    href: "https://discord.gg/",
     image:
       "/images/backstreets.webp",
   },
