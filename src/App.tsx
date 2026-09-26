@@ -5,6 +5,23 @@ import { ProgressiveBlur } from "./components/ui/progressive-blur";
 import { Gallery4, type Gallery4Item } from "./components/ui/gallery4";
 import { FaXTwitter, FaBluesky, FaYoutube, FaTwitch, FaDiscord } from "react-icons/fa6";
 
+// ─── usePrefersReducedMotion ───────────────────────────────────────────────
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const handler = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
+  return reduced;
+}
+
 // ─── BlurText ────────────────────────────────────────────────────────────────
 
 interface BlurTextProps {
@@ -26,6 +43,7 @@ const BlurText: React.FC<BlurTextProps> = ({
 }) => {
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLParagraphElement>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const el = ref.current;
@@ -48,13 +66,21 @@ const BlurText: React.FC<BlurTextProps> = ({
       {segments.map((segment, i) => (
         <span
           key={i}
-          style={{
-            display: "inline-block",
-            filter: inView ? "blur(0px)" : "blur(10px)",
-            opacity: inView ? 1 : 0,
-            transform: inView ? "translateY(0)" : `translateY(${direction === "top" ? "-20px" : "20px"})`,
-            transition: `all 0.5s ease-out ${i * delay}ms`,
-          }}
+          style={
+            prefersReducedMotion
+              ? {
+                  display: "inline-block",
+                  opacity: inView ? 1 : 0,
+                  transition: "opacity 200ms ease",
+                }
+              : {
+                  display: "inline-block",
+                  filter: inView ? "blur(0px)" : "blur(10px)",
+                  opacity: inView ? 1 : 0,
+                  transform: inView ? "translateY(0)" : `translateY(${direction === "top" ? "-20px" : "20px"})`,
+                  transition: `all 0.5s ease-out ${i * delay}ms`,
+                }
+          }
         >
           {segment}
           {animateBy === "words" && i < segments.length - 1 ? "\u00A0" : ""}
@@ -71,6 +97,7 @@ const FadeIn: React.FC<{ children: React.ReactNode; className?: string; delay?: 
 }) => {
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const el = ref.current;
@@ -87,11 +114,15 @@ const FadeIn: React.FC<{ children: React.ReactNode; className?: string; delay?: 
     <div
       ref={ref}
       className={className}
-      style={{
-        opacity: inView ? 1 : 0,
-        transform: inView ? "translateY(0)" : "translateY(30px)",
-        transition: `all 0.7s ease-out ${delay}ms`,
-      }}
+      style={
+        prefersReducedMotion
+          ? { opacity: inView ? 1 : 0, transition: `opacity 250ms ease ${delay}ms` }
+          : {
+              opacity: inView ? 1 : 0,
+              transform: inView ? "translateY(0)" : "translateY(30px)",
+              transition: `all 0.7s ease-out ${delay}ms`,
+            }
+      }
     >
       {children}
     </div>
@@ -216,6 +247,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // Respect the OS-level reduced-motion setting: skip the eased/hijacked
+    // scroll entirely and let the browser scroll natively.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
     function raf(time: number) {
       lenis.raf(time);
@@ -307,54 +342,65 @@ export default function App() {
               type="button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-              style={{ padding: "8px", color: "#888", transition: "color 0.3s" }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = fg)}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "#888")}
+              aria-expanded={isMenuOpen}
+              className="icon-btn"
+              style={{ padding: "8px", color: "var(--muted-foreground)", borderRadius: "8px" }}
             >
               {isMenuOpen ? <X size={32} strokeWidth={2} /> : <Menu size={32} strokeWidth={2} />}
             </button>
 
-            {isMenuOpen && (
-              <div
-                ref={menuRef}
-                style={{
-                  position: "absolute", top: "100%", left: 0, width: "220px",
-                  marginTop: "8px", marginLeft: "16px", padding: "16px", borderRadius: "12px",
-                  backgroundColor: bg,
-                  boxShadow: isDark ? "0 20px 60px rgba(0,0,0,0.8)" : "0 20px 60px rgba(0,0,0,0.15)",
-                  zIndex: 100,
-                }}
-              >
-                {menuItems.map((item, i) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    onClick={() => setIsMenuOpen(false)}
-                    style={{
-                      display: "block", fontSize: "18px", fontWeight: 700,
-                      letterSpacing: "-0.02em", padding: "6px 8px",
-                      color: i === 0 ? "#7B9BF4" : fg, transition: "color 0.3s",
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = "#7B9BF4")}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = i === 0 ? "#7B9BF4" : fg)}
-                  >
-                    {item.label}
-                  </a>
-                ))}
-              </div>
-            )}
+            {/* Always mounted so it can materialize/dematerialize from the
+                button's position instead of hard-toggling in and out. */}
+            <div
+              ref={menuRef}
+              role="menu"
+              aria-hidden={!isMenuOpen}
+              className="menu-panel"
+              style={{
+                position: "absolute", top: "100%", left: 0, width: "220px",
+                marginTop: "8px", marginLeft: "16px", padding: "16px", borderRadius: "12px",
+                backgroundColor: bg,
+                boxShadow: isDark ? "0 20px 60px rgba(0,0,0,0.8)" : "0 20px 60px rgba(0,0,0,0.15)",
+                zIndex: 100,
+                transformOrigin: "top left",
+                opacity: isMenuOpen ? 1 : 0,
+                transform: isMenuOpen ? "scale(1) translateY(0)" : "scale(0.9) translateY(-8px)",
+                pointerEvents: isMenuOpen ? "auto" : "none",
+              }}
+            >
+              {menuItems.map((item, i) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setIsMenuOpen(false)}
+                  tabIndex={isMenuOpen ? 0 : -1}
+                  className="nav-link"
+                  style={{
+                    display: "block", fontSize: "18px", fontWeight: 700,
+                    letterSpacing: "-0.02em", padding: "6px 8px", borderRadius: "6px",
+                    color: i === 0 ? "#7B9BF4" : fg,
+                  }}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
           </div>
 
           <button
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle theme"
+            aria-pressed={isDark}
+            className="interactive"
             style={{
               position: "relative", width: "64px", height: "32px", borderRadius: "9999px",
-              backgroundColor: isDark ? "#222" : "#ddd", transition: "background-color 0.3s",
+              backgroundColor: isDark ? "#222" : "#ddd",
+              transition: "background-color 0.3s, transform 150ms cubic-bezier(0.16, 1, 0.3, 1)",
             }}
           >
             <div
+              className="theme-knob"
               style={{
                 position: "absolute", top: "4px", left: "4px", width: "24px", height: "24px",
                 borderRadius: "9999px", backgroundColor: isDark ? "#fff" : "#111",
@@ -494,18 +540,16 @@ export default function App() {
           {whatIDo.map((skill, i) => (
             <FadeIn key={skill.title} delay={i * 100}>
               <div
+                className="card-border-hover"
                 style={{
                   padding: "32px",
                   borderRadius: "16px",
                   backgroundColor: cardBg,
-                  border: `1px solid ${cardBorder}`,
+                  border: "1px solid var(--border)",
                   height: "100%",
-                  transition: "border-color 0.3s",
                   position: "relative",
                   overflow: "visible",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.borderColor = "#7B9BF4")}
-                onMouseLeave={(e) => (e.currentTarget.style.borderColor = cardBorder)}
               >
                 <h3 style={{ fontSize: "20px", fontWeight: 600, color: "#7B9BF4", marginBottom: "8px" }}>
                   {skill.title}
@@ -591,6 +635,7 @@ export default function App() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="card-lift-sm"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -598,19 +643,10 @@ export default function App() {
                   padding: "16px 20px",
                   borderRadius: "12px",
                   backgroundColor: cardBg,
-                  border: `1px solid ${cardBorder}`,
+                  border: "1px solid var(--border)",
                   color: fg,
                   fontSize: "16px",
                   fontWeight: 500,
-                  transition: "border-color 0.3s, transform 0.3s",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = "#7B9BF4";
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = cardBorder;
-                  e.currentTarget.style.transform = "translateY(0)";
                 }}
               >
                 <span style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -662,6 +698,7 @@ export default function App() {
                     ].map((service) => (
                       <div
                         key={service.title}
+                        className="card-border-hover"
                         style={{
                           display: "flex",
                           alignItems: "center",
@@ -669,11 +706,8 @@ export default function App() {
                           padding: "16px 20px",
                           borderRadius: "12px",
                           backgroundColor: cardBg,
-                          border: `1px solid ${cardBorder}`,
-                          transition: "border-color 0.3s",
+                          border: "1px solid var(--border)",
                         }}
-                        onMouseEnter={(e) => (e.currentTarget.style.borderColor = "#7B9BF4")}
-                        onMouseLeave={(e) => (e.currentTarget.style.borderColor = cardBorder)}
                       >
                         <div>
                           <p style={{ fontSize: "14px", fontWeight: 600, color: fg, marginBottom: "2px" }}>
@@ -688,6 +722,7 @@ export default function App() {
                   {/* Email */}
                   <a
                     href="mailto:misc@misclassify.org"
+                    className="pill-lift"
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
@@ -700,15 +735,6 @@ export default function App() {
                       color: "#7B9BF4",
                       fontSize: "15px",
                       fontWeight: 500,
-                      transition: "background-color 0.3s, transform 0.3s",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = "rgba(123,155,244,0.2)";
-                      e.currentTarget.style.transform = "translateY(-2px)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = "rgba(123,155,244,0.1)";
-                      e.currentTarget.style.transform = "translateY(0)";
                     }}
                   >
                     <Mail size={18} />
@@ -795,13 +821,12 @@ export default function App() {
                     </div>
                     <button
                       type="submit"
+                      className="btn-primary"
                       style={{
                         width: "100%", padding: "14px", borderRadius: "10px",
                         backgroundColor: "#7B9BF4", color: "#fff", fontSize: "16px",
-                        fontWeight: 600, transition: "transform 0.3s, opacity 0.3s",
+                        fontWeight: 600,
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.opacity = "0.9"; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.opacity = "1"; }}
                     >
                       Send Message
                     </button>
@@ -819,13 +844,6 @@ export default function App() {
           &copy; 2026 misclassify
         </p>
       </footer>
-
-      <style>{`
-        @keyframes bounce {
-          0%, 100% { transform: translateX(-50%) translateY(0); }
-          50% { transform: translateX(-50%) translateY(8px); }
-        }
-      `}</style>
     </div>
   );
 }
