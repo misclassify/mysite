@@ -120,3 +120,91 @@ img {
   background: #7B9BF4;
   color: #fff;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Interactive states
+   These classes replace onMouseEnter/onMouseLeave JS handlers so every
+   pressable element gets a real :active (touch-compatible) press state and
+   a real :focus-visible ring, not just a :hover-only effect that mouse-only
+   input can trigger.
+   ────────────────────────────────────────────────────────────────────── */
+
+.icon-btn {
+  transition: color 200ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.icon-btn:hover { color: var(--foreground); }
+.icon-btn:active { transform: scale(0.9); transition-duration: 90ms; }
+.icon-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
+
+.nav-link {
+  transition: color 200ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-link:hover { color: var(--primary) !important; }
+.nav-link:active { transform: scale(0.96); transition-duration: 90ms; }
+.nav-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+
+.card-border-hover {
+  transition: border-color 250ms ease;
+}
+.card-border-hover:hover { border-color: var(--primary); }
+
+.card-lift-sm {
+  transition: border-color 250ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card-lift-sm:hover { border-color: var(--primary); transform: translateY(-2px); }
+.card-lift-sm:active { transform: translateY(-1px) scale(0.98); transition-duration: 90ms; }
+.card-lift-sm:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+.card-lift-lg {
+  transition: border-color 250ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card-lift-lg:hover { border-color: var(--primary); transform: translateY(-4px); }
+.card-lift-lg:active { transform: translateY(-2px) scale(0.98); transition-duration: 90ms; }
+.card-lift-lg:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+.pill-lift {
+  transition: background-color 250ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pill-lift:hover { background-color: rgba(123, 155, 244, 0.2); transform: translateY(-2px); }
+.pill-lift:active { transform: translateY(-1px) scale(0.97); transition-duration: 90ms; }
+.pill-lift:focus-visible { outline: 2px solid #7B9BF4; outline-offset: 3px; }
+
+.btn-primary {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+}
+.btn-primary:hover { transform: translateY(-2px); opacity: 0.9; }
+.btn-primary:active { transform: translateY(-1px) scale(0.97); opacity: 0.85; transition-duration: 90ms; }
+.btn-primary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(123, 155, 244, 0.4); }
+
+/* Generic press + focus feedback for controls with no bespoke hover state
+   of their own (e.g. the theme toggle pill). */
+.interactive {
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.interactive:active { transform: scale(0.94); transition-duration: 90ms; }
+.interactive:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+/* The floating nav menu: materializes from the button that opens it
+   (transform-origin anchored top-left) instead of hard-toggling. */
+.menu-panel {
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Scroll-triggered reveals become a quick cross-fade, no blur/slide. */
+  .menu-panel {
+    transition: opacity 150ms ease !important;
+    transform: none !important;
+  }
+  .theme-knob {
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .menu-panel {
+    background-color: var(--background) !important;
+    backdrop-filter: none !important;
+  }
+}
