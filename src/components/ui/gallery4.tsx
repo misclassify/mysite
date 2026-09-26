@@ -50,22 +50,13 @@ const Gallery4 = ({
           <a
             key={item.id}
             href={item.href}
-            className="group"
+            className="group card-lift-lg"
             style={{
               display: "block",
               overflow: "hidden",
               borderRadius: "12px",
               border: "1px solid var(--border)",
               backgroundColor: "var(--card)",
-              transition: "border-color 0.3s, transform 0.3s",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "#7B9BF4";
-              e.currentTarget.style.transform = "translateY(-4px)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "var(--border)";
-              e.currentTarget.style.transform = "translateY(0)";
             }}
           >
             <div style={{ aspectRatio: "1", overflow: "hidden" }}>
