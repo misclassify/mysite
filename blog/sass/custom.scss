@@ -1,0 +1,140 @@
+$shadows: (
+  dropdown: 0px 0px 10px rgba(0, 0, 0, 0.15),
+  neumorphism: (
+    shadow: (
+      vertical: 3px,
+      horizontal: 3px,
+      blur: 7px
+    ),
+    highlight: (
+      vertical: -3px,
+      horizontal: -3px,
+      blur: 7px
+    ),
+    shadow_alpha: 0.15,
+    highlight_alpha: 0.5,
+  ),
+);
+
+@mixin defineShadow($category, $name) {
+  @if map-has-key($shadows, $category) {
+    @if map-has-key(map-get($shadows, $category), $name) {
+      $value: map-get(map-get($shadows, $category), $name);
+
+      @if type-of($value) != map {
+        box-shadow: $value;
+      } @else {
+        $shadow: $value;
+        $shadow-alpha: map-get(map-get($shadows, neumorphism), shadow_alpha);
+        $highlight-alpha: map-get(map-get($shadows, neumorphism), highlight_alpha);
+
+        box-shadow:
+          rgba(0, 0, 0, $shadow-alpha)
+            map-get($shadow, vertical)
+            map-get($shadow, horizontal)
+            map-get($shadow, blur),
+          rgba(255, 255, 255, $highlight-alpha)
+            map-get(map-get($shadows, neumorphism), highlight, vertical)
+            map-get(map-get($shadows, neumorphism), highlight, horizontal)
+            map-get(map-get($shadows, neumorphism), highlight, blur);
+      }
+    }
+  }
+}
+
+@function getColor($color) {
+  @return var(--#{$color});
+}
+
+$master_colors: (
+  --light-opacity: rgba(255, 255, 255, 0.85),
+  --lightened-opacity: rgba(255, 255, 255, 0.5),
+  --darkened-opacity: rgba(0, 0, 0, 0.6),
+);
+
+$motion: (
+  --fast: 0.1s ease,
+);
+
+$curves: (
+  --normal-curve: cubic-bezier(0.4, 0.0, 0.2, 1),
+);
+
+$border: (
+  --standard: 0.65rem,
+);
+
+$container: (
+  --container-width: 80rem,
+);
+
+$layouts: (
+  --header-height: 3rem,
+);
+
+$breakpoints: (
+  --media-phone-down: (max-width: 429px),
+  --media-tablet-down: (max-width: 1024px),
+);
+
+@mixin fromVariable($map) {
+  @each $key, $value in $map {
+    #{$key}: #{$value};
+  }
+}
+
+@mixin forPhoneDown {
+  @media screen and (max-width: 429px) {
+    @content;
+  }
+}
+
+:root {
+  @include fromVariable($master_colors);
+  @include fromVariable($curves);
+  @include fromVariable($border);
+  @include fromVariable($container);
+  @include fromVariable($layouts);
+
+}
+
+[data-theme] {
+  transition: background-color map-get($motion, --fast),
+              color map-get($motion, --fast),
+              border-color map-get($motion, --fast);
+}
+
+.hr {
+  margin: 2rem auto 1rem;
+  width: 60%;
+  border: none;
+  border-top: 1.5px dashed var(--fg-muted-2);
+  opacity: 0.6;
+
+  cursor: pointer;
+  text-decoration: underline;
+
+  &:hover::after {
+    content: "";
+    color: var(--fg-accent);
+  }
+}
+
+.hr-decor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 2rem auto 1rem;
+  color: var(--fg-muted-3);
+  opacity: 0.8;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--fg-muted-2);
+    margin: 0 1rem;
+    opacity: 0.6;
+  }
+}
