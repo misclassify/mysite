@@ -1,0 +1,138 @@
+title = "misclassify"
+base_url = "https://misclassify.org/blog/"
+description = "i just write shit for da shits and giggles :3"
+theme = "duckquill"
+compile_sass = true
+minify_html = true
+generate_feeds = true
+feed_filenames = ["rss.xml", "atom.xml"]
+# build_search_index = true
+author = "misclassify"
+default_language = "en"
+# taxonomies = [{ name = "tags", feed = true }]
+
+[markdown]
+highlight_code = true
+highlight_theme = "css"
+highlight_themes_css = [
+	{ theme = "solarized-dark", filename = "syntax-theme-dark.css" },
+	{ theme = "solarized-light", filename = "syntax-theme-light.css" }
+]
+smart_punctuation = true
+bottom_footnotes = true
+# github_alerts = true
+
+[search]
+# index_format = "fuse_json"
+
+[extra]
+# URL to website's issue tracker
+# issues_url = ""
+# URL to website's source code
+# source_url = ""
+# Which theme should be used by default (light/dark)
+# default_theme = "dark"
+# Sets theme and browser theme color
+accent_color = "#7B9BF4"
+accent_color_dark = "#121212"
+# Whether to use fonts bundled with Duckquill instead of system ones
+bundled_fonts = true
+# Use emoji as a favicon
+# emoji_favicon = "🦆🪶"
+# Additional CSS styles; expects them to be in the "./static/" directory
+styles = [
+  "custom.css"
+#  "ALSO_YOUR_STYLE.css"
+]
+# Additional JavaScript scripts; expects them to be in the "./static/" directory
+# scripts = [
+#   "YOUR_SCRIPT.js",
+#   "ALSO_YOUR_SCRIPT.js"
+# ]
+# Whether to show "copy code" button on all code blocks
+show_copy_button = true
+# Whether to show estimated read time in posts
+show_reading_time = true
+# Whether to show a share button in article's quick actions
+show_share_button = true
+# Whether to show the backlinks button for linked articles
+show_backlinks = true
+# Whether to enable the KaTeX library for rendering LaTeX
+# katex = false
+# Whether to render table of contents on all pages
+toc = true
+# Whether to render inline table of contents at the top of all pages
+# toc_inline = true
+# Whether to use numbered (ordered) list for table of contents
+toc_ordered = true
+# Custom separator used across the theme
+separator = "•"
+# Custom separator used in title tag and posts metadata
+title_separator = "-"
+
+# Content Security Policy
+csp = [
+	{ directive = "font-src", domains = ["'self'"] },
+	{ directive = "img-src", domains = ["'self'", "https:", "data:"] },
+	{ directive = "media-src", domains = ["'self'", "https:"] },
+	{ directive = "script-src", domains = ["'self'"] },
+	{ directive = "style-src", domains = ["'self'", "'unsafe-inline'"] },
+	{ directive = "frame-src", domains = ["https://www.youtube-nocookie.com"] },
+	{ directive = "base-uri", domains = ["'none'"] },
+	{ directive = "form-action", domains = ["'none'"] }
+]
+
+# Uncomment this to disable the card displayed in share previews
+# card = false
+
+[extra.nav]
+# Whether to automatically hide nav when not hovered or focused
+auto_hide = false
+# Whether to show the manual theme switcher in the nav
+show_theme_switcher = true
+# Whether to show the Atom/RSS feed button in the nav
+# show_feed = true
+# Whether to show the link to the source repository in the nav
+# show_repo = true
+# Links used in the nav
+links = [
+	{ name = "blog", url = "/" },
+	{ name = "about", url = "/about/" },
+	{ name = "website", url = "https://misclassify.org" }
+]
+
+[extra.footer]
+# Links used in the footer
+# links = [
+# 	{ name = "blog", url = "/blog" },
+# 	{ name = "website", url = "https://misclassify.org" }
+# ]
+# Social links in the footer
+socials = [
+	{ url = "https://github.com/misclassify", name = "GitHub", icon = "%3Csvg role='img' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle%3EGitHub%3C/title%3E%3Cpath d='M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'/%3E%3C/svg%3E" },
+	{ url = "https://x.com/misclassifyy", name = "Twitter", icon = "%3Csvg role='img' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle%3ETwitter%3C/title%3E%3Cpath d='M21.543 7.104c.015.211.015.423.015.636 0 6.507-4.954 14.01-14.01 14.01v-.003A13.94 13.94 0 0 1 0 19.539a9.88 9.88 0 0 0 7.287-2.041 4.93 4.93 0 0 1-4.6-3.42a4.916 4.916 0 0 0 2.223-.084A4.926 4.926 0 0 1 .96 9.167v-.062a4.887 4.887 0 0 0 2.235.616A4.928 4.928 0 0 1 1.67 3.148 13.98 13.98 0 0 0 11.82 8.292a4.929 4.929 0 0 1 8.39-4.49 9.868 9.868 0 0 0 3.128-1.196 4.941 4.941 0 0 1-2.165 2.724A9.828 9.828 0 0 0 24 4.555a10.019 10.019 0 0 1-2.457 2.549z'/%3E%3C/svg%3E" }
+]
+# Whether to show "© Title, YEAR"
+show_copyright = true
+# Whether to show "Powered by Zola and Duckquill"
+# show_powered_by = true
+# Whether to show link to website source
+# show_source = false
+# Custom copyright text
+copyright = "© 2026 misclassify"
+
+# Mastodon-powered commenting (disabled)
+# [extra.comments]
+# host = "vmst.io"
+# user = "daudix"
+# show_qr = true
+
+# GoatCounter analytics (disabled)
+# [extra.goatcounter]
+# host = "YOUR_SERVER"
+# user = "duckquill"
+
+# Debug options
+# [extra.debug]
+# layout = false
+# no_styles = false
