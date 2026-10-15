@@ -414,10 +414,10 @@ export default function App() {
 
   const menuItems = [
     { label: "HOME", href: "#hero" },
-    { label: "ABOUT", href: "#about" },
-    { label: "WHAT I DO", href: "#skills" },
-    { label: "PROJECTS", href: "#projects" },
     { label: "BLOG", href: "/blog/" },
+    { label: "ABOUT", href: "#about" },
+    { label: "PROJECTS", href: "#projects" },
+    { label: "WHAT I DO", href: "#skills" },
     { label: "LINKS", href: "#links" },
     { label: "CONTACT", href: "#contact" },
   ];
@@ -535,7 +535,7 @@ export default function App() {
       </header>
 
       {/* ── Hero ────────────────────────────────────────────────── */}
-      <section id="hero" style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", overflow: "hidden", backgroundColor: "#c8ced8" }}>
+      <section id="hero" style={{ position: "relative", minHeight: "88vh", display: "flex", flexDirection: "column", overflow: "hidden", backgroundColor: "#c8ced8" }}>
         {/* Background image */}
         <img
           src="/images/hero-bg.webp"
@@ -626,14 +626,33 @@ export default function App() {
             style={{
               fontFamily: "'Antic', sans-serif",
               fontSize: "clamp(14px, 2.5vw, 22px)",
-              color: muted,
+              color: "#4a5160",
               justifyContent: "center",
               transition: "color 0.3s",
             }}
           />
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap", marginTop: "24px" }}>
+            <a
+              href="/blog/"
+              className="pill-lift"
+              style={{ padding: "14px 28px", borderRadius: "9999px", backgroundColor: "#7B9BF4", color: "#111", fontSize: "15px", fontWeight: 600, textDecoration: "none" }}
+            >
+              Read the blog
+            </a>
+            <a
+              href="#contact"
+              className="pill-lift"
+              style={{ padding: "14px 28px", borderRadius: "9999px", border: "1px solid #111", color: "#111", fontSize: "15px", fontWeight: 600, textDecoration: "none" }}
+            >
+              Say hi
+            </a>
+          </div>
         </div>
 
       </section>
+
+      {/* ── Latest posts (from the Zola blog feed) ──────────────── */}
+      <LatestPosts isDark={isDark} sectionStyle={sectionStyle} cardBg={cardBg} cardBorder={cardBorder} fg={fg} muted={muted} />
 
       {/* ── About ───────────────────────────────────────────────── */}
       <section id="about" style={sectionStyle}>
@@ -686,8 +705,13 @@ export default function App() {
         </FadeIn>
       </section>
 
-      {/* ── Latest posts (from the Zola blog feed) ──────────────── */}
-      <LatestPosts isDark={isDark} sectionStyle={sectionStyle} cardBg={cardBg} cardBorder={cardBorder} fg={fg} muted={muted} />
+      {/* ── Projects ────────────────────────────────────────────── */}
+      <div id="projects">
+        <Gallery4
+          title="Projects"
+          items={projectItems}
+        />
+      </div>
 
       {/* ── What I Do ───────────────────────────────────────────── */}
       <section id="skills" style={{ ...sectionStyle, overflow: "visible" }}>
@@ -773,14 +797,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* ── Projects ────────────────────────────────────────────── */}
-      <div id="projects">
-        <Gallery4
-          title="Projects"
-          items={projectItems}
-        />
-      </div>
-
       {/* ── Links ───────────────────────────────────────────────── */}
       <section id="links" style={sectionStyle}>
         <FadeIn>
@@ -846,36 +862,6 @@ export default function App() {
                     whether you're building something new or improving an existing space, i'd love to help
                     create a space that feels polished, immersive, and genuinely welcoming.
                   </p>
-
-                  {/* Service cards */}
-                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                    {[
-                      { title: "Server Setup", desc: "minecraft server setup and management" },
-                      { title: "Community Design", desc: "discord community design and organization" },
-                      { title: "Consulting", desc: "moderation systems, growth, and structure" },
-                    ].map((service) => (
-                      <div
-                        key={service.title}
-                        className="card-border-hover"
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "16px",
-                          padding: "16px 20px",
-                          borderRadius: "12px",
-                          backgroundColor: cardBg,
-                          border: "1px solid var(--border)",
-                        }}
-                      >
-                        <div>
-                          <p style={{ fontSize: "14px", fontWeight: 600, color: fg, marginBottom: "2px" }}>
-                            {service.title}
-                          </p>
-                          <p style={{ fontSize: "13px", color: muted }}>{service.desc}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
 
                   {/* Email */}
                   <a
