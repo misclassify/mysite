@@ -355,7 +355,6 @@ const LatestPosts: React.FC<{
   );
 };
 
-const AVATAR_SIZE = "clamp(80px, 14vw, 128px)";
 
 export default function App() {
   const [isDark, setIsDark] = useState(true);
@@ -659,50 +658,18 @@ export default function App() {
         <FadeIn>
           <SectionHeading isDark={isDark}>ABOUT</SectionHeading>
         </FadeIn>
-        <FadeIn>
-          <div style={{ borderRadius: "24px", overflow: "hidden", backgroundColor: cardBg, border: `1px solid ${cardBorder}` }}>
-            {/* Banner: add public/images/banner.webp (3:1, e.g. 1500x500). The gradient shows until then. */}
-            <div
-              style={{
-                height: "clamp(120px, 24vw, 240px)",
-                backgroundImage: "url(/images/banner.webp), linear-gradient(135deg, #7B9BF4 0%, #c8ced8 100%)",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-            />
-            <div style={{ padding: "0 clamp(20px, 4vw, 40px) clamp(24px, 4vw, 40px)" }}>
-              <img
-                src="/images/pfp.webp"
-                alt="misclassify"
-                style={{
-                  display: "block",
-                  width: AVATAR_SIZE,
-                  height: AVATAR_SIZE,
-                  borderRadius: "9999px",
-                  objectFit: "cover",
-                  border: `4px solid ${cardBg}`,
-                  marginTop: `calc(${AVATAR_SIZE} / -2)`,
-                }}
-              />
-              <div style={{ marginTop: "16px", fontFamily: "'Luckiest Guy', cursive", fontSize: "clamp(28px, 5vw, 40px)", letterSpacing: "0.02em", color: "#7B9BF4" }}>
-                misclassify
-              </div>
-              <div style={{ fontSize: "14px", color: muted, marginBottom: "20px" }}>@misclassify.org</div>
         <BlurText
           text="hey, i'm mis (or misc). i manage minecraft servers and discord communities, focusing on creating spaces that feel welcoming, organized, and fun. i handle everything from infrastructure and moderation to events, systems, and community culture."
           delay={30}
           animateBy="words"
           direction="bottom"
           style={{
-            fontSize: "clamp(18px, 2.5vw, 24px)",
+            fontSize: "clamp(20px, 3vw, 28px)",
             lineHeight: 1.7,
             color: muted,
-            maxWidth: "720px",
+            maxWidth: "820px",
           }}
         />
-            </div>
-          </div>
-        </FadeIn>
       </section>
 
       {/* ── Projects ────────────────────────────────────────────── */}
