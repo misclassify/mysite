@@ -1,73 +1,32 @@
-# my website :3 (React + TypeScript + Vite)
+# my website :3
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+- `site/`: the React + Vite homepage (served at `/`)
+- `blog/`: the Zola blog (served at `/blog/`)
 
-Currently, two official plugins are available:
+## Build
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+./build.sh      # needs Node and Zola 0.21.x on your PATH
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Output is `site/dist`, with the blog already inside `site/dist/blog`. Deploy that one folder.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Local dev
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- Site: `cd site && npm run dev`. The "Latest posts" section stays hidden here because the feed only exists in a full build.
+- Blog: `cd blog && zola serve`
+
+## Blog notes
+
+- `base_url` is `https://misclassify.org/blog/`, so content sits at the root of `blog/content/` (posts are `blog/content/<slug>/index.md`).
+- `content/intro` is marked `draft = true`; rewrite it and remove that line to publish it.
+- Zola needs at least one published post in the root section, or the build fails.
+- The homepage's "Latest posts" cards are read from `/blog/rss.xml` in the browser.
+
+## Deploying on Vercel
+
+Put `site/` and `blog/` in one GitHub repo (this layout) and import it into Vercel with the repo root as the Root Directory. `vercel.json` downloads Zola 0.21.0, runs `build.sh`, and serves `site/dist`.
+
+## Duckquill version
+
+The blog's theme (`blog/themes/duckquill`) is unchanged. Duckquill's current `main` is an unreleased, breaking update: it needs Zola 0.23+, new shortcode syntax, and doesn't build on Zola 0.23.1 yet. Stay on Zola 0.21.x until Duckquill tags a release that supports a released Zola.
