@@ -5,6 +5,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 (cd site && npm ci && npm run build)
-(cd blog && zola build --output-dir ../site/dist/blog --force)
+(cd blog && zola build --output-dir ../site/dist/blog)
 
 echo "Done. Deploy site/dist"
