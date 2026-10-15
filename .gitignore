@@ -1,0 +1,5 @@
+node_modules
+site/dist
+blog/public
+zola
+blog/static/syntax-theme-*.css
