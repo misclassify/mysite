@@ -1,0 +1,5 @@
+{
+  "framework": null,
+  "buildCommand": "curl -fsSL https://github.com/getzola/zola/releases/download/v0.21.0/zola-v0.21.0-x86_64-unknown-linux-musl.tar.gz | tar xz && PATH=\"$PWD:$PATH\" ./build.sh",
+  "outputDirectory": "site/dist"
+}
