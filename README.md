@@ -1,4 +1,4 @@
-# my website :3
+# my website!! :3
 
 - `site/`: the React + Vite homepage (served at `/`)
 - `blog/`: the Zola blog (served at `/blog/`)
