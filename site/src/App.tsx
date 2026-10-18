@@ -670,10 +670,9 @@ export default function App() {
 
       {/* ── Footer / colophon ───────────────────────────────────── */}
       <footer style={{ padding: "32px 24px", textAlign: "center", borderTop: `1px solid ${cardBorder}` }}>
-        <a href="/" aria-label="misclassify 88x31 button"><img src="/images/88x31.png" width={88} height={31} alt="misclassify" style={{ imageRendering: "pixelated", margin: "0 auto 16px" }} /></a>
         <p style={{ fontSize: "13px", lineHeight: 1.8, color: muted }}>
           &copy; 2026 misclassify · <a href="/blog/" className="nav-link">blog</a> · <a href="/blog/rss.xml" className="nav-link">rss</a>
-          <br />built with react + zola · grab my button above (right click, save)
+          <br />built with react + zola
         </p>
       </footer>
     </div>
