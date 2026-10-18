@@ -18,3 +18,8 @@ html h1 {
   letter-spacing: 0.02em;
   color: var(--accent-color);
 }
+
+/* Unify with homepage */
+::selection { background: #7B9BF4; color: #fff; }
+html h2, html h3 { font-family: "Inter Variable", system-ui, sans-serif; font-weight: 700; }
+html a:hover { color: var(--accent-color); }
