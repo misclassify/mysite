@@ -356,10 +356,26 @@ const LatestPosts: React.FC<{
 };
 
 
+const STATUS: Record<string, string> = { online: "#43b581", idle: "#faa61a", dnd: "#f04747", offline: "#747f8d" };
+
+// Live Discord status via Lanyard. Renders nothing if the API is unreachable.
+function useDiscordStatus(): string | null {
+  const [status, setStatus] = useState<string | null>(null);
+  useEffect(() => {
+    const c = new AbortController();
+    fetch("https://api.lanyard.rest/v1/users/787525664809943071", { signal: c.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (j?.success) setStatus(j.data.discord_status); })
+      .catch(() => {});
+    return () => c.abort();
+  }, []);
+  return status;
+}
+
 export default function App() {
   const [isDark, setIsDark] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const discord = useDiscordStatus();
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -408,15 +424,11 @@ export default function App() {
   const muted = isDark ? "#888" : "#666";
   const cardBg = isDark ? "#1a1a1a" : "#fff";
   const cardBorder = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
-  const inputBg = isDark ? "#151515" : "#fff";
-  const inputBorder = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.12)";
 
   const menuItems = [
     { label: "HOME", href: "#hero" },
-    { label: "BLOG", href: "/blog/" },
-    { label: "ABOUT", href: "#about" },
     { label: "PROJECTS", href: "#projects" },
-    { label: "WHAT I DO", href: "#skills" },
+    { label: "BLOG", href: "/blog/" },
     { label: "LINKS", href: "#links" },
     { label: "CONTACT", href: "#contact" },
   ];
@@ -533,121 +545,34 @@ export default function App() {
         </nav>
       </header>
 
-      {/* ── Hero ────────────────────────────────────────────────── */}
-      <section id="hero" style={{ position: "relative", minHeight: "88vh", display: "flex", flexDirection: "column", overflow: "hidden", backgroundColor: "#c8ced8" }}>
-        {/* Background image */}
-        <img
-          src="/images/hero-bg.webp"
-          alt=""
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            opacity: 1,
-            pointerEvents: "none",
-          }}
-        />
-        <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: "100%", padding: "0 16px", textAlign: "center", zIndex: 1 }}>
-          <div style={{ position: "relative" }}>
-            <div>
-              <BlurText
-                text="MIS"
-                delay={100}
-                animateBy="letters"
-                direction="top"
-                style={{
-                  color: "#7B9BF4",
-                  fontFamily: "'Luckiest Guy', cursive",
-                  fontWeight: 400,
-                  fontSize: "clamp(70px, 16vw, 200px)",
-                  lineHeight: 0.9,
-                  letterSpacing: "0.03em",
-                  textTransform: "uppercase",
-                  justifyContent: "center",
-                  whiteSpace: "nowrap",
-                }}
-              />
-            </div>
-            <div>
-              <BlurText
-                text="CLASSIFY"
-                delay={100}
-                animateBy="letters"
-                direction="top"
-                style={{
-                  color: "#7B9BF4",
-                  fontFamily: "'Luckiest Guy', cursive",
-                  fontWeight: 400,
-                  fontSize: "clamp(70px, 16vw, 200px)",
-                  lineHeight: 0.9,
-                  letterSpacing: "0.03em",
-                  textTransform: "uppercase",
-                  justifyContent: "center",
-                  whiteSpace: "nowrap",
-                }}
-              />
-            </div>
-
-            {/* Profile picture */}
-            <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", zIndex: 10 }}>
-              <div
-                style={{
-                  width: "clamp(80px, 12vw, 150px)",
-                  height: "clamp(80px, 12vw, 150px)",
-                  borderRadius: "9999px",
-                  overflow: "hidden",
-                  boxShadow: "0 0 40px rgba(123,155,244,0.25), 0 20px 60px rgba(0,0,0,0.5)",
-                  transition: "transform 0.3s",
-                  cursor: "pointer",
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.1)")}
-                onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-              >
-                <img
-                  src="/images/pfp.webp"
-                  alt="misclassify"
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              </div>
-            </div>
-          </div>
+      {/* ── Hero: banner + pfp ─────────────────────────────────── */}
+      <section id="hero">
+        <div style={{ height: "clamp(220px, 36vw, 440px)", backgroundColor: "#c7d1e1", overflow: "hidden" }}>
+          <img src="/images/banner.png" alt="misclassify" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </div>
-
-        {/* Tagline */}
-        <div style={{ position: "absolute", bottom: "clamp(64px, 10vh, 144px)", left: "50%", transform: "translateX(-50%)", width: "100%", padding: "0 24px", textAlign: "center", zIndex: 1 }}>
-          <BlurText
-            text="Community Manager & Server Administrator"
-            delay={100}
-            animateBy="words"
-            direction="top"
-            style={{
-              fontFamily: "'Antic', sans-serif",
-              fontSize: "clamp(14px, 2.5vw, 22px)",
-              color: "#4a5160",
-              justifyContent: "center",
-              transition: "color 0.3s",
-            }}
+        <div style={{ maxWidth: "720px", margin: "0 auto", padding: "0 24px 24px", textAlign: "center" }}>
+          <img
+            src="/images/pfp.webp"
+            alt="misclassify's profile picture"
+            style={{ width: "clamp(96px, 16vw, 148px)", height: "clamp(96px, 16vw, 148px)", borderRadius: "9999px", objectFit: "cover", margin: "calc(-1 * clamp(48px, 8vw, 74px)) auto 20px", border: `6px solid ${bg}`, position: "relative" }}
           />
-          <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap", marginTop: "24px" }}>
-            <a
-              href="/blog/"
-              className="pill-lift"
-              style={{ padding: "14px 28px", borderRadius: "9999px", backgroundColor: "#7B9BF4", color: "#111", fontSize: "15px", fontWeight: 600, textDecoration: "none" }}
-            >
-              Read the blog
-            </a>
-            <a
-              href="#contact"
-              className="pill-lift"
-              style={{ padding: "14px 28px", borderRadius: "9999px", border: "1px solid #111", color: "#111", fontSize: "15px", fontWeight: 600, textDecoration: "none" }}
-            >
-              Say hi
-            </a>
+          <h1 style={{ fontFamily: "'Luckiest Guy', cursive", fontWeight: 400, fontSize: "clamp(2.2rem, 7vw, 3.6rem)", letterSpacing: "0.02em", color: "#7B9BF4", marginBottom: "8px" }}>
+            hey, i'm mis
+          </h1>
+          <p style={{ fontSize: "clamp(16px, 2.4vw, 19px)", lineHeight: 1.6, color: muted }}>
+            community manager &amp; server admin. i build cozy corners of the internet :3
+          </p>
+          {discord && (
+            <p style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginTop: "16px", padding: "6px 14px", borderRadius: "9999px", border: `1px solid ${cardBorder}`, fontSize: "13px", color: muted }}>
+              <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: STATUS[discord] ?? STATUS.offline }} />
+              {discord === "dnd" ? "busy" : discord} on discord
+            </p>
+          )}
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap", marginTop: "28px" }}>
+            <a href="/blog/" className="pill-lift" style={{ padding: "14px 28px", borderRadius: "9999px", backgroundColor: "#7B9BF4", color: "#111", fontSize: "15px", fontWeight: 600 }}>Read the blog</a>
+            <a href="#contact" className="pill-lift" style={{ padding: "14px 28px", borderRadius: "9999px", border: `1px solid ${muted}`, color: fg, fontSize: "15px", fontWeight: 600 }}>Say hi</a>
           </div>
         </div>
-
       </section>
 
       {/* ── Latest posts (from the Zola blog feed) ──────────────── */}
@@ -681,85 +606,14 @@ export default function App() {
       </div>
 
       {/* ── What I Do ───────────────────────────────────────────── */}
-      <section id="skills" style={{ ...sectionStyle, overflow: "visible" }}>
-        <FadeIn>
-          <SectionHeading isDark={isDark}>WHAT I DO</SectionHeading>
-        </FadeIn>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: "24px" }}>
-          {whatIDo.map((skill, i) => (
-            <FadeIn key={skill.title} delay={i * 100}>
-              <div
-                className="card-border-hover"
-                style={{
-                  padding: "32px",
-                  borderRadius: "16px",
-                  backgroundColor: cardBg,
-                  border: "1px solid var(--border)",
-                  height: "100%",
-                  position: "relative",
-                  overflow: "visible",
-                }}
-              >
-                <h3 style={{ fontSize: "20px", fontWeight: 600, color: "#7B9BF4", marginBottom: "8px" }}>
-                  {skill.title}
-                </h3>
-                <p style={{ fontSize: "15px", lineHeight: 1.6, color: muted, marginBottom: "16px" }}>
-                  {skill.description}
-                </p>
-                <ul style={{ marginBottom: "16px" }}>
-                  {skill.bullets.map((b) => (
-                    <li
-                      key={b}
-                      style={{
-                        fontSize: "14px",
-                        lineHeight: 1.8,
-                        color: muted,
-                        paddingLeft: "16px",
-                        position: "relative",
-                      }}
-                    >
-                      <span style={{ position: "absolute", left: 0, color: "#7B9BF4" }}>-</span>
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-                <p style={{ fontSize: "13px", lineHeight: 1.6, color: isDark ? "#555" : "#999", fontStyle: "italic" }}>
-                  {skill.note}
-                </p>
-                {skill.title === "Community Management" && (
-                  <img
-                    src="/images/community-decor.webp"
-                    alt=""
-                    style={{
-                      position: "absolute",
-                      left: "-70px",
-                      bottom: "-60px",
-                      width: "150px",
-                      height: "150px",
-                      objectFit: "contain",
-                      pointerEvents: "none",
-                      zIndex: 3,
-                    }}
-                  />
-                )}
-                {skill.title === "Discord Management" && (
-                  <img
-                    src="/images/clyde.webp"
-                    alt="Discord Clyde"
-                    style={{
-                      position: "absolute",
-                      right: "-30px",
-                      top: "-60px",
-                      width: "150px",
-                      height: "150px",
-                      objectFit: "contain",
-                      pointerEvents: "none",
-                      zIndex: 3,
-                    }}
-                  />
-                )}
-              </div>
-            </FadeIn>
+      <section id="skills" style={sectionStyle}>
+        <FadeIn><SectionHeading isDark={isDark}>WHAT I DO</SectionHeading></FadeIn>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "32px" }}>
+          {whatIDo.map((item) => (
+            <div key={item.title}>
+              <h3 style={{ fontSize: "20px", fontWeight: 600, color: "#7B9BF4", marginBottom: "8px" }}>{item.title}</h3>
+              <p style={{ fontSize: "15px", lineHeight: 1.7, color: muted }}>{item.description}</p>
+            </div>
           ))}
         </div>
       </section>
@@ -803,160 +657,23 @@ export default function App() {
       </section>
 
       {/* ── Contact ─────────────────────────────────────────────── */}
-      <section
-        id="contact"
-        style={{
-          padding: "120px 24px 80px",
-          width: "100%",
-          borderTop: `1px solid ${cardBorder}`,
-        }}
-      >
-        <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-          <FadeIn>
-            <SectionHeading isDark={isDark}>GET IN TOUCH</SectionHeading>
-          </FadeIn>
-
-          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "64px" }}>
-            {/* Left: info */}
-            <FadeIn delay={100}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: "48px" }}>
-                {/* CTA text */}
-                <div>
-                  <p style={{ fontSize: "clamp(20px, 3vw, 28px)", lineHeight: 1.5, color: fg, fontWeight: 600, marginBottom: "24px" }}>
-                    interested in collaborating?
-                  </p>
-                  <p style={{ fontSize: "15px", lineHeight: 1.7, color: muted, marginBottom: "32px" }}>
-                    whether you're building something new or improving an existing space, i'd love to help
-                    create a space that feels polished, immersive, and genuinely welcoming.
-                  </p>
-
-                  {/* Email */}
-                  <a
-                    href="mailto:misc@misclassify.org"
-                    className="pill-lift"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "10px",
-                      marginTop: "32px",
-                      padding: "14px 28px",
-                      borderRadius: "12px",
-                      backgroundColor: "rgba(123,155,244,0.1)",
-                      border: "1px solid rgba(123,155,244,0.2)",
-                      color: "#7B9BF4",
-                      fontSize: "15px",
-                      fontWeight: 500,
-                    }}
-                  >
-                    <Mail size={18} />
-                    misc@misclassify.org
-                  </a>
-                </div>
-
-                {/* Right: form */}
-                <div
-                  style={{
-                    padding: "32px",
-                    borderRadius: "16px",
-                    backgroundColor: cardBg,
-                    border: `1px solid ${cardBorder}`,
-                  }}
-                >
-                  <h3 style={{ fontSize: "18px", fontWeight: 600, color: fg, marginBottom: "24px" }}>
-                    Send a message
-                  </h3>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      window.location.href = `mailto:misc@misclassify.org?subject=Contact from ${formData.name}&body=${encodeURIComponent(formData.message)}%0A%0AFrom: ${formData.name} (${formData.email})`;
-                    }}
-                    style={{ display: "flex", flexDirection: "column", gap: "16px" }}
-                  >
-                    <div>
-                      <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: muted, marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                        Name
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Your name"
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        style={{
-                          width: "100%", padding: "12px 16px", borderRadius: "10px",
-                          border: `1px solid ${inputBorder}`, backgroundColor: inputBg,
-                          color: fg, fontSize: "15px", outline: "none", transition: "border-color 0.3s",
-                        }}
-                        onFocus={(e) => (e.currentTarget.style.borderColor = "#7B9BF4")}
-                        onBlur={(e) => (e.currentTarget.style.borderColor = inputBorder)}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: muted, marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                        Email
-                      </label>
-                      <input
-                        type="email"
-                        placeholder="Your email"
-                        required
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        style={{
-                          width: "100%", padding: "12px 16px", borderRadius: "10px",
-                          border: `1px solid ${inputBorder}`, backgroundColor: inputBg,
-                          color: fg, fontSize: "15px", outline: "none", transition: "border-color 0.3s",
-                        }}
-                        onFocus={(e) => (e.currentTarget.style.borderColor = "#7B9BF4")}
-                        onBlur={(e) => (e.currentTarget.style.borderColor = inputBorder)}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: muted, marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                        Message
-                      </label>
-                      <textarea
-                        placeholder="What's on your mind?"
-                        required
-                        rows={5}
-                        value={formData.message}
-                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        style={{
-                          width: "100%", padding: "12px 16px", borderRadius: "10px",
-                          border: `1px solid ${inputBorder}`, backgroundColor: inputBg,
-                          color: fg, fontSize: "15px", outline: "none", resize: "vertical",
-                          fontFamily: "inherit", transition: "border-color 0.3s",
-                        }}
-                        onFocus={(e) => (e.currentTarget.style.borderColor = "#7B9BF4")}
-                        onBlur={(e) => (e.currentTarget.style.borderColor = inputBorder)}
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="btn-primary"
-                      style={{
-                        width: "100%", padding: "14px", borderRadius: "10px",
-                        backgroundColor: "#7B9BF4", color: "#fff", fontSize: "16px",
-                        fontWeight: 600,
-                      }}
-                    >
-                      Send Message
-                    </button>
-                  </form>
-                </div>
-              </div>
-            </FadeIn>
-          </div>
-        </div>
+      <section id="contact" style={{ ...sectionStyle, borderTop: `1px solid ${cardBorder}` }}>
+        <FadeIn><SectionHeading isDark={isDark}>GET IN TOUCH</SectionHeading></FadeIn>
+        <p style={{ fontSize: "clamp(18px, 2.6vw, 24px)", lineHeight: 1.6, maxWidth: "620px", marginBottom: "24px" }}>
+          building something new or fixing up an existing space? email me, or dm me on discord and i'll get back to you.
+        </p>
+        <a href="mailto:misc@misclassify.org" className="pill-lift" style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "14px 28px", borderRadius: "12px", backgroundColor: "rgba(123,155,244,0.1)", border: "1px solid rgba(123,155,244,0.2)", color: "#7B9BF4", fontSize: "15px", fontWeight: 500 }}>
+          <Mail size={18} />
+          misc@misclassify.org
+        </a>
       </section>
 
-      {/* ── Footer ──────────────────────────────────────────────── */}
+      {/* ── Footer / colophon ───────────────────────────────────── */}
       <footer style={{ padding: "32px 24px", textAlign: "center", borderTop: `1px solid ${cardBorder}` }}>
-        <p style={{ fontSize: "13px", color: muted }}>
-          &copy; 2026 misclassify
-          {" · "}
-          <a href="/blog/" className="nav-link" style={{ color: muted, textDecoration: "none" }}>blog</a>
-          {" · "}
-          <a href="/blog/rss.xml" className="nav-link" style={{ color: muted, textDecoration: "none" }}>rss</a>
+        <a href="/" aria-label="misclassify 88x31 button"><img src="/images/88x31.png" width={88} height={31} alt="misclassify" style={{ imageRendering: "pixelated", margin: "0 auto 16px" }} /></a>
+        <p style={{ fontSize: "13px", lineHeight: 1.8, color: muted }}>
+          &copy; 2026 misclassify · <a href="/blog/" className="nav-link">blog</a> · <a href="/blog/rss.xml" className="nav-link">rss</a>
+          <br />built with react + zola · grab my button above (right click, save)
         </p>
       </footer>
     </div>
