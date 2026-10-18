@@ -34,7 +34,7 @@ bottom_footnotes = true
 # default_theme = "dark"
 # Sets theme and browser theme color
 accent_color = "#7B9BF4"
-accent_color_dark = "#121212"
+accent_color_dark = "#7B9BF4"
 # Whether to use fonts bundled with Duckquill instead of system ones
 bundled_fonts = true
 # Use emoji as a favicon
@@ -96,9 +96,10 @@ show_theme_switcher = true
 # show_repo = true
 # Links used in the nav
 links = [
+	{ name = "home", url = "https://misclassify.org" },
+	{ name = "projects", url = "https://misclassify.org/#projects" },
 	{ name = "blog", url = "/" },
-	{ name = "about", url = "/about/" },
-	{ name = "website", url = "https://misclassify.org" }
+	{ name = "about", url = "/about/" }
 ]
 
 [extra.footer]
