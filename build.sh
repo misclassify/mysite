@@ -11,7 +11,26 @@ cd "$(dirname "$0")"
 
 (cd site && npm ci && npm run build)
 
+echo "===== ZOLA DIAGNOSTICS ====="
+pwd
+zola --version
+
+echo "===== BLOG FILES ====="
+ls -la blog
+ls -la blog/themes
+ls -la blog/themes/ametrine
+
+echo "===== AMETRINE SUBMODULE STATUS ====="
+git -C blog/themes/ametrine submodule status --recursive
+
+echo "===== AMETRINE DEPENDENCY DIRECTORIES ====="
+find blog/themes/ametrine -maxdepth 3 -type d -print
+
+echo "===== INITIALIZING AMETRINE DEPENDENCIES ====="
 git -C blog/themes/ametrine submodule update --init --recursive
+
+echo "===== BLOG CONFIGURATION ====="
+grep -n 'theme\\|base_url' blog/config.toml
 
 if [ "${VERCEL_ENV:-}" = "preview" ]; then
 
@@ -28,4 +47,3 @@ else
 fi
 
 echo "Done. Deploy site/dist"
-
