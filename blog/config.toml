@@ -25,7 +25,7 @@ github_alerts = true
 style = "class"
 light_theme = "monokai-pro-light"
 dark_theme = "monokai-pro"
-extra_themes = ["themes/ametrine/giallo/themes/monokai-pro-light.json", "themes/ametrine/giallo/themes/monokai-pro.json"]
+extra_themes = ["giallo/themes/monokai-pro-light.json", "giallo/themes/monokai-pro.json"]
 
 [search]
 index_format = "elasticlunr_json"
