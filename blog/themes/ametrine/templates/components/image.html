@@ -1,0 +1,30 @@
+{% component image(
+  @config = {},
+  src: string,
+  alt = "",
+  url = "",
+  class = "",
+  width = -1,
+  height = -1,
+) %}
+
+{%- if src is matching(pat="^https?://") -%}
+  {%- set external = true -%}
+{%- endif -%}
+
+{%- if not external and not width or not height %}
+  {%- set meta = get_image_metadata(path=src) %}
+  {%- set width = meta.width %}
+  {%- set height = meta.height %}
+{%- endif %}
+
+{%- if caption %}<figure>{% endif %}
+{%- if url %}<a href="{{ url }}">{% endif %}
+<img
+{% if class | length > 1 %}class="{{ class }}"{% endif %}
+{% if alt %}alt="{{ alt }}"{% endif %}
+src="{% if external %}{{ src | safe }}{% else %}{{ get_url(path=src) }}{% endif %}"
+{% if config?.markdown?.lazy_async_image %}decoding="async" loading="lazy"{% endif %} />
+{% if url %}</a>{% endif %}
+{% if caption %}<figcaption>{{ caption | markdown(inline=true) | safe }}</figcaption></figure>{% endif %}
+{% endcomponent image %}
