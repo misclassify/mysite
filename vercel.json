@@ -1,6 +1,8 @@
+
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "echo install runs in build.sh",
-  "buildCommand": "curl -fsSL https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-musl.tar.gz | tar xz && PATH=\"$PWD:$PATH\" bash build.sh",
+  "installCommand": "curl -fsSL https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-musl.tar.gz -o /tmp/zola.tar.gz && tar -xzf /tmp/zola.tar.gz -C /tmp && install -m 755 /tmp/zola ./zola && npm ci --prefix site",
+  "buildCommand": "bash build.sh",
   "outputDirectory": "site/dist"
 }
