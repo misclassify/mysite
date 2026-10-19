@@ -1,0 +1,13 @@
+base_url = "https://citrine.daudix.one"
+
+title = "Citrine"
+description = "CSS reset that's expressive and fun."
+
+compile_sass = true
+build_search_index = false
+
+[markdown]
+
+[markdown.highlighting]
+light_theme = "solarized-light"
+dark_theme = "solarized-dark"
