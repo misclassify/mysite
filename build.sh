@@ -4,6 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+echo "=== Zola version check ==="
+zola --version
+echo "=========================="
+
 (cd site && npm run build)
 
 if [ "${VERCEL_ENV:-}" = "preview" ]; then
