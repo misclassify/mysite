@@ -14,12 +14,11 @@ description = "about me"
 ⢠⣤⣼⣿⣧⣤⡄⠀⠀⠙⠻⣿⡿⣿⠞⠉⠀⠀⠀⠘⢿⣷⣤⣤⣾⡿⠃
 ```
 
-{% end %}
+{% </crt> %}
 
 
-{% alert(note=true) %}
-I go by **misclassify** on da #internet !!
-{% end %}
+> [!NOTE]
+> I go by **misclassify** on da #internet !!
 
 i spend *most of my time* doing dumb shit, **chronically** online **24/7**, **listening** to goated music .
 
