@@ -3,7 +3,7 @@ title = "misclassify"
 description = "about me"
 +++
 
-{% crt() %}
+{% <crt> %}
 
 ```
 
