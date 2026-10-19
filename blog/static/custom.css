@@ -1,24 +1,4 @@
-/* Matches misclassify.org: pastel-blue accent, flat dark/light surfaces, Luckiest Guy titles. */
-@font-face {
-  font-family: "Luckiest Guy";
-  src: url("luckiest-guy.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
-:root { --bg-color: #f8f8f8; }
-[data-theme="dark"] { --bg-color: #121212; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg-color: #121212; }
-}
-
-html h1 {
-  font-family: "Luckiest Guy", "Inter Variable", system-ui, sans-serif;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--accent-color);
-}
-
-/* Unify with homepage */
+/* Matches misclassify.org: Luckiest Guy titles + periwinkle accent. */
+@font-face { font-family: "Luckiest Guy"; src: url("luckiest-guy.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+html h1 { font-family: "Luckiest Guy", system-ui, sans-serif; font-weight: 400; letter-spacing: 0.02em; color: var(--accent-color); }
 ::selection { background: #7B9BF4; color: #fff; }
-html a:hover { color: var(--accent-color); }
