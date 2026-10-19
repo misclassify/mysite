@@ -1,0 +1,66 @@
+<!doctype html>
+<html
+  lang="en"
+  style="
+    --accent-light-h: 254.118;
+    --accent-light-s: 44%;
+    --accent-light-l: 55%;
+    --accent-dark-h: 19.7315;
+    --accent-dark-s: 96%;
+    --accent-dark-l: 70%;
+  "
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="{{ config.description }}" />
+    <title>{{ config.title }}</title>
+    <link
+      type="text/css"
+      rel="stylesheet"
+      href="{{ get_url(path='style.css', cachebust=true) }}"
+    />
+    <link
+      type="text/css"
+      rel="stylesheet"
+      href="{{ get_url(path='giallo-light.css', cachebust=true) }}"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      type="text/css"
+      rel="stylesheet"
+      href="{{ get_url(path='giallo-dark.css', cachebust=true) }}"
+      media="(prefers-color-scheme: dark)"
+    />
+  </head>
+  <body>
+    <nav>
+      <ul>
+        <li>
+          <a
+            class="button subtle"
+            href="https://codeberg.org/daudix/citrine"
+            >Source Code</a
+          >
+        </li>
+        <li>
+          <a class="button subtle" href="https://ametrine.daudix.one"
+            >Ametrine</a
+          >
+        </li>
+        <li>
+          <a class="button subtle" href="https://duckquill.daudix.one"
+            >Duckquill</a
+          >
+        </li>
+        <li>
+          <a class="button subtle" href="https://daudix.one">Developer</a>
+        </li>
+      </ul>
+    </nav>
+    <main>{{ section.content | safe }}</main>
+    <footer>
+      <p>&copy;2026 Citrine Laboratories LTD.</p>
+    </footer>
+  </body>
+</html>
