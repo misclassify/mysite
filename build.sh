@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the React site, then builds the Zola blog straight into dist/blog,
-# so one folder (site/dist) can be deployed to misclassify.org.
+# so one folder (site/dist) can be deployed to misclassify.org
 set -euo pipefail
 cd "$(dirname "$0")"
 
