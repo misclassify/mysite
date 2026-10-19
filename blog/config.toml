@@ -73,3 +73,6 @@ socials = [
   { url = "https://github.com/misclassify", icon = "github" },
   { url = "https://x.com/misclassifyy", icon = "x" },
 ]
+
+[extra.analytics]
+service = ""
