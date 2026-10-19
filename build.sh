@@ -11,6 +11,8 @@ cd "$(dirname "$0")"
 
 (cd site && npm ci && npm run build)
 
+git -C blog/themes/ametrine submodule update --init --recursive
+
 if [ "${VERCEL_ENV:-}" = "preview" ]; then
 
   # Preview deployments live on a *.vercel.app URL, so use root-relative URLs
