@@ -1,5 +1,6 @@
 +++
 title = "Demo Page"
+date = "2026-10-18"
 [extra]
 go_to_top = true
 #styles = ["demo/demo.css"]
