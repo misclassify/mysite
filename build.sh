@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-(cd site && npm ci && npm run build)
+(cd site && npm run build)
 
 if [ "${VERCEL_ENV:-}" = "preview" ]; then
   # Preview deployments live on a *.vercel.app URL, so use root-relative URLs
