@@ -1,0 +1,7 @@
+{% extends "base.html" %} {% block content %} {%- set number_of_tags = terms | length -%}
+{{ }}
+{{ }}
+	•	{%- for term in terms -%}
+	•	{{- term.name -}} {{ term.page_count }}
+	•	{%- endfor -%}
+{% endblock content %}
