@@ -1,5 +1,0 @@
-{% component overflow_auto(overshoot: bool = false, overshoot_row: bool = false) %}
-<div class="overflow-auto{% if overshoot %} overshoot{% elif overshoot_row %} overshoot-row{% endif %}">
-{{ body | markdown | safe }}
-</div>
-{% endcomponent overflow_auto %}
