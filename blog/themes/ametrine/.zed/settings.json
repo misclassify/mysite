@@ -1,0 +1,16 @@
+{
+  "languages": {
+    "SCSS": {
+      "prettier": {
+        "allowed": true,
+        "plugins": ["prettier-plugin-css-order"]
+      }
+    },
+    "CSS": {
+      "prettier": {
+        "allowed": true,
+        "plugins": ["prettier-plugin-css-order"]
+      }
+    }
+  }
+}

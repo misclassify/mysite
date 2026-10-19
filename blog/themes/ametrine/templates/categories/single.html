@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+{%- set categories = config.extra.categories | default(value=[]) -%}
+{%- set number_of_posts = term.pages | length -%}
+
+<h1>{{ term.name }}</h1>
+
+{%- set matched_category = [c for c in categories if c.name == term.name] | first -%}
+{%- set category_description -%}
+  {{ <trans key="categories" />}}
+{%- endset -%}
+{%- set category_description = matched_category?.description | default(value=category_description) -%}
+
+<p>
+  <small>
+    <a href="{{ get_url(path='categories', lang=lang) }}">{{ <trans key="all_categories"/> }}</a>
+    <br />
+    {{ <trans key="posts" number={number_of_posts}/> }}
+  </small>
+</p>
+
+{% include "partials/article_list.html" %}
+{% endblock content %}

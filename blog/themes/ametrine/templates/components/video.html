@@ -1,0 +1,29 @@
+{% component video(
+  @config = {},
+  sources,
+  caption = "",
+  class = "",
+  width = none,
+  height = none,
+  autoplay = false,
+  controls= true,
+  loop = false,
+  muted = false,
+  playsinline = false,
+  alt = ""
+) %}
+
+{% if caption %}<figure>{% endif  %}
+<video preload="auto"{% if alt %} aria-title="{{ alt }}"{% endif %}{% if class %} class="{{ class }}"{% endif %}{% if width %} width="{{ width }}"{% endif %}{% if height %} height="{{ height }}"{% endif %}{% if autoplay %} autoplay{% endif %}{% if controls %} controls{% endif %}{% if loop %} loop{% endif %}{% if muted %} muted{% endif %}{% if playsinline %} playsinline{% endif %}>
+{% for src in sources  %}
+{% if src is matching(pat="^https?://") %}
+{% set external = true %}
+{% endif %}
+{% set type = src | split(pat=".") | last  %}
+{% if type is matching(pat="^mov$") %}{% set type = "quicktime" %}{% endif  %}
+<source src="{% if external %}{{ src | safe }}{% else %}{{ get_url(path=src) }}{% endif %}" type="{{ 'video/' ~ type }}">
+{% endfor %}
+</video>
+{% if caption %}<figcaption>{{ caption | markdown(inline=true) | safe }}</figcaption></figure>{% endif %}
+
+{% endcomponent video %}

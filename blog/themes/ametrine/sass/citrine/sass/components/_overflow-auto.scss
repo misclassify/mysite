@@ -1,0 +1,13 @@
+.overflow-auto {
+  overflow: auto;
+
+  &.overshoot {
+    margin-block: -1rem;
+    padding-block: 1rem;
+  }
+
+  &.overshoot-row {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+}

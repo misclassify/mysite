@@ -1,0 +1,5 @@
+{# Everything is as this duckbass one line because Zola apparenlty has a pretty
+   complex relationship with <pre> #}
+{% component crt(font_size: string = "", label: string = "") %}
+<pre class="crt" {% if font_size %}style="font-size: {{ font_size }};"{% endif %} {% if label -%}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}><code aria-hidden="true"><span>{{ body | safe }}</span></code></pre>
+{% endcomponent crt %}

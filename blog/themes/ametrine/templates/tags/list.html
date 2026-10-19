@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+{%- set number_of_tags = terms | length -%}
+
+<h1>{{ <trans key="header_tags"/> }}</h1>
+
+<p>
+  <small>{{ <trans key="tags" number={number_of_tags}/> }}</small>
+</p>
+
+<ul id="tag-chips">
+  {%- for term in terms -%}
+    <li>
+      <a href="{{ get_taxonomy_url(kind='tags', name=term.name, lang=lang) }}">
+        {{- term.name -}}
+        <span class="counter">{{ term.page_count }}</span>
+      </a>
+    </li>
+  {%- endfor -%}
+</ul>
+{% endblock content %}

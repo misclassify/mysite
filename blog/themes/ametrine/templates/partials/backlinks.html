@@ -1,0 +1,23 @@
+{%- if page?.backlinks %}
+  {%- set backlinks = page.backlinks %}
+  {%- set own_permalink = page.permalink %}
+{%- elif section?.backlinks %}
+  {%- set backlinks = section.backlinks %}
+  {%- set own_permalink = section.permalink %}
+{%- endif %}
+{%- if backlinks %}
+  {#- Zola counts fragment-only links (e.g. "[top](#heading)") as backlinks, so
+      a page can list itself under "Read Also", so filter self-backlinks here 
+      instead. -#}
+  {%- set other_backlinks = [b for b in backlinks if b.permalink != own_permalink] %}
+  {%- if other_backlinks %}
+  <h2>{{ <trans key="read_also"/> }}</h2>
+  <ul>
+    {%- for backlink in other_backlinks %}
+      <li>
+        <a href="{{ backlink.permalink }}">{{ backlink.title }}</a>
+      </li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+{%- endif %}

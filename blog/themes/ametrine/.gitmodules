@@ -1,0 +1,7 @@
+[submodule "icons"]
+  path = icons
+  url = https://codeberg.org/daudix/ametrine-icons.git
+  shallow = true
+[submodule "sass/citrine"]
+	path = sass/citrine
+	url = https://codeberg.org/daudix/citrine.git
