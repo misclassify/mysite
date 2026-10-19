@@ -8,9 +8,9 @@ cd "$(dirname "$0")"
 
 if [ "${VERCEL_ENV:-}" = "preview" ]; then
   # Preview deployments use root-relative URLs for the blog.
-  (cd blog && ../zola build --base-url /blog/ --output-dir ../site/dist/blog)
+  (cd blog && zola build --base-url /blog/ --output-dir ../site/dist/blog)
 else
-  (cd blog && ../zola build --output-dir ../site/dist/blog)
+  (cd blog && zola build --output-dir ../site/dist/blog)
 fi
 
 echo "Done. Deploy site/dist"
