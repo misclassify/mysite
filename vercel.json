@@ -1,6 +1,6 @@
 {
   "framework": null,
   "installCommand": "echo install runs in build.sh",
-  "buildCommand": "curl -fsSL https://github.com/getzola/zola/releases/download/v0.22.1/zola-v0.22.1-x86_64-unknown-linux-musl.tar.gz | tar xz && PATH=\"$PWD:$PATH\" bash build.sh",
+  "buildCommand": "curl -fsSL https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-musl.tar.gz | tar xz && PATH=\"$PWD:$PATH\" bash build.sh",
   "outputDirectory": "site/dist"
 }
