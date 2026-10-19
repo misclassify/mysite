@@ -1,0 +1,57 @@
+{%- if page.extra.fediverse.host -%}
+  {%- set host = page.extra.fediverse.host -%}
+{%- else -%}
+  {%- set host = config.extra.fediverse.host -%}
+{%- endif -%}
+
+{%- if page.extra.fediverse.user -%}
+  {%- set user = page.extra.fediverse.user -%}
+{%- else %}
+  {%- set user = config.extra.fediverse.user -%}
+{%- endif -%}
+
+{%- set id = page.extra.fediverse.id -%}
+
+{%- set date_locale | replace(from="_", to="-") -%}
+{{ <trans key="date_locale"/> }}
+{%- endset -%}
+
+<section id="comments">
+  <span id="rel-attributes" hidden>{{ rel_attributes }}</span>
+  <span id="date-locale" hidden>{{ date_locale }}</span>
+  <span id="host" hidden>{{ host }}</span>
+  <span id="user" hidden>{{ user }}</span>
+  <span id="id" hidden>{{ id }}</span>
+  
+  <span id="article-author-text" hidden>{{ <trans key="article_author"/> }}</span>
+  <span id="loading-text" hidden>{{ <trans key="loading"/> }}</span>
+  <span id="no-comments-text" hidden>{{ <trans key="no_comments"/> }}</span>
+  <span id="reload-text" hidden>{{ <trans key="reload"/> }}</span>
+  <span id="sensitive-text" hidden>{{ <trans key="sensitive"/> }}</span>
+  
+  {%- if config.markdown.lazy_async_image -%}
+    <span id="lazy-async-image" hidden>true</span>
+  {%- else -%}
+    <span id="lazy-async-image" hidden>false</span>
+  {%- endif -%}
+
+  {%- if config.extra.show_comments_qr -%}
+    {%- if get_env(name="AMETRINE_OFFLINE", default="0") != "1" -%}
+      {%- set qrcode = load_data(url="https://api.qrserver.com/v1/create-qr-code/?data=https://" ~ host ~ "/@" ~ user ~ "/" ~ id ~ "&format=svg&size=116x116") %}
+      <div id="qrcode" title="{{ <trans key='comments_qr'/> }}">
+        {{- qrcode | safe -}}
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+  <h2>{{ <trans key="comments"/> }}</h2>
+  <p>{{ <trans key="comments_description"/> }}</p>
+  <div class="buttons start">
+    <button id="load-comments">{{ <trans key="load_comments"/> }}</button>
+    <a class="suggested external" href="https://{{ host }}/@{{ user }}/{{ id }}" rel="{{ rel_attributes }}">{{ <trans key="open_post"/> }}</a>
+  </div>
+  <div id="comments-wrapper">
+    <noscript>
+      <p>{{ <trans key="comments_noscript"/> }}</p>
+    </noscript>
+  </div>
+</section>
