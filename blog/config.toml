@@ -130,5 +130,8 @@ socials = [
 # [1]: https://ametrine.daudix.one/demo/#audio
 # note = "<small>anything Zola markup works here</small>"
 
-# Optional blocks left out on purpose: [extra.fediverse], [extra.analytics], [extra.debug].
-# See themes/ametrine/zola.toml if you ever want Mastodon comments or analytics.
+# Optional blocks left out on purpose: [extra.fediverse], [extra.debug].
+# See themes/ametrine/zola.toml if you ever want Mastodon comments.
+
+[extra.analytics]
+service = ""
