@@ -110,7 +110,7 @@ show_source = false
 # hash will be appended.
 show_timestamp = true
 socials = [
-  { url = "https://twitter.com/misclassifyy", icon = "twitter" },
+  { url = "https://twitter.com/misclassifyy", icon = "twitter-logo" },
   { url = "https://bsky.app/profile/misclassify.org", icon = "bluesky" },
   { url = "https://youtube.com/@misclassify", icon = "youtube" },
   { url = "https://twitch.tv/misclassify", icon = "twitch" },
