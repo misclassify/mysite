@@ -8,5 +8,3 @@ paginate_by = 4
 +++
 
 ### HAAIII welcome !! :3 this is where i yap about random shit whenever and whateva
-
-![misclassify](banner.png)
