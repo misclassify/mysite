@@ -1,10 +1,8 @@
 +++
-draft = true
 authors = ["misclassify"]
 title = "who am i?"
 description = "you will learn a shit ton about me here (maybe), i'm quite new to this shit so some things may not make sense (sorry), thank u :]"
-date = 2025-11-25
-# updated = "2025-??-??"
+date = 2036-10-21
 # [taxonomies]
 # tags = ["first", "intro"]
 [extra]
