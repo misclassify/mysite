@@ -1,14 +1,15 @@
 title = "misclassify"
 base_url = "https://misclassify.org/blog/"
 description = "i just write shit for da shits and giggles :3"
-author = "misclassify"
-theme = "ametrine"
-default_language = "en"
+
 compile_sass = true
 minify_html = true
 build_search_index = true
+author = "misclassify"
 generate_feeds = true
 feed_filenames = ["rss.xml", "atom.xml"]
+
+default_language = "en"
 
 taxonomies = [
   { name = "tags", feed = true, paginate_by = 10 },
@@ -23,22 +24,77 @@ github_alerts = true
 
 [markdown.highlighting]
 style = "class"
-light_theme = "monokai-pro-light"
-dark_theme = "monokai-pro"
-extra_themes = ["giallo/themes/monokai-pro-light.json", "giallo/themes/monokai-pro.json"]
+# Built into Zola/giallo, so no extra_themes or giallo/ folder needed. Ametrine's default is
+# monokai-pro-light / monokai-pro (needs the JSON files under giallo/themes/).
+light_theme = "solarized-light"
+dark_theme = "solarized-dark"
 
 [search]
+# Accepted values are "elasticlunr_javascript", "elasticlunr_json", and "fuse_json"
 index_format = "elasticlunr_json"
 
 [extra]
-accent_color = "hsl(224, 85%, 72%)"
-styles = ["custom.css"]
+# Usage of an icon is heavily adviced. In case if none is provided, a question
+# mark icon will be used instead.
+# Any icon name from https://phosphoricons.com can be used.
+# Color attribute accepts the same values as extra.accent_color, which can be
+# found below.
 categories = []
+
+# Accent color used by Ametrine.
+#
+# Has several modes:
+# - Use one of the presets (applies to both light and dark modes):
+#   accent_color = "<red, orange, yellow, green, blue, purple>"
+# - Use a single HSL color for both light and dark modes:
+#   accent_color = "hsl(270, 50%, 60%)"
+# - Use separate colors for light and dark modes (it's possible to mix both
+# presets and HSL colors):
+#   Presets:    accent_color = ["red", "blue"]
+#   Preset + HSL:   accent_color = ["red", "hsl(270, 50%, 60%)"]
+#   HSLs: accent_color = ["hsl(270, 50%, 60%)", "hsl(27.567572, 87%, 67%)"]
+#
+# Custom colors must be in HSL format. You can also define your own color
+# presets by creating an "accent_presets.toml" file under the "./data/"
+# directory with custom preset names and colors. Use the one located in Ametrine
+# as a reference.
+accent_color = "hsl(224, 85%, 72%)"
+
+# Additional CSS styles; expects them to be in the "./static/" directory.
+# If you are using Sass these will be generated there automatically.
+#
+styles = ["custom.css"]
+#
+# Additional JavaScript scripts; expects them to be in the "./static/"
+# directory.
+#
+# scripts = [
+#   "YOUR_SCRIPT.js",
+#   "ALSO_YOUR_SCRIPT.js"
+# ]
+
+# Path to the page that is being considered "Home", e.g. for the "Go Home"
+# button on 404.
+home_url = "@/_index.md"
+# URL to website's source code.
+# source_url = "https://github.com/misclassify/YOUR-REPO"
+# URL to website's issue tracker.
+# issues_url = "https://github.com/misclassify/YOUR-REPO/issues/new"
+# Whether to show estimated read time in posts.
 show_reading_time = true
+# Whether to show a copy button on code blocks with a programming lang set
 copy_button = true
+# Custom separator used throughout the theme.
+separator = "•"
+# Custom separator used in website's title and article metadata.
+title_separator = "-"
 date_format = "dd MMMM y"
 date_format_long = "dd MMMM yyyy, HH:mm (z)"
 date_locale = "en_US"
+# timezone = "Your/Timezone"  # IANA name; timestamps use UTC until set
+# Whether to use Content Security Policy.
+# Keep in mind that although this can potentially increase security,
+# it can break some things, in which case you will need to set a custom policy.
 csp = [
 	{ directive = "font-src", domains = ["'self'"] },
 	{ directive = "img-src", domains = ["'self'", "https:", "data:"] },
@@ -51,12 +107,27 @@ csp = [
 ]
 
 [extra.meta]
+# Variables bellow accept either "true" or a filename.
+# Favicon can also accept an emoji instead of a filename.
+# File extension are being respected, so e.g. if favicon has .gif extension
+# it'll be treated as an animated one.
+# If set to "true" these will use the default filenames:
+# favicon          = favicon.png
+# apple_touch_icon = apple-touch-icon.png
+# card             = card.png
 favicon = true
 apple_touch_icon = true
 card = true
 
 [extra.nav]
+# When set to true and [extra.fediverse] is defined, it will use avatar from
+# said Mastodon account, otherwise it'll fallback to apple_touch_icon specified
+# in [extra.meta] or its default value.
+# Also accepts arbitrary filenames and URLs for custom images.
 icon = "apple-touch-icon.png"
+# Usage of an icon is heavily adviced. In case if none is provided, first two
+# letters of the link name will be used instead.
+# Any icon name from https://phosphoricons.com can be used.
 links = [
   { url = "https://misclassify.org", name = "Home", icon = "house" },
   { url = "https://misclassify.org/#projects", name = "Projects", icon = "folder" },
@@ -65,14 +136,37 @@ links = [
 ]
 
 [extra.footer]
+# Set to false to disable copyright text, or set to anything else to use it as
+# the copyright text (Markdown supported).
+# $YEAR will be replaced with current year.
 copyright = "© $YEAR misclassify"
+# Whether to show "Powered by Zola and Ametrine"
 show_powered_by = true
+# Whether to show link to website's source code
 show_source = false
+# Whether to show timestamp of the last build. Uses UTC timezone unless your own
+# is set under extra.timezone. If Git repository is detected, current commit
+# hash will be appended.
 show_timestamp = true
+# Social links in the footer.
+# Any icon name from https://simpleicons.org can be used.
 socials = [
   { url = "https://github.com/misclassify", icon = "github" },
   { url = "https://x.com/misclassifyy", icon = "x" },
 ]
+# List of webrings. Allowed fields:
+# - name     (required)
+# - url      (required)
+# - previous (required)
+# - next     (required)
+# - random   (optional)
+# "$HOST" can be used to insert config.base_url with "https://" stripped away.
+# webrings = []
+# An arbitrary note field. It can be some Message of the Day (MOTD), image (e.g
+# 88x31 badge), or perhaps an audio button[1]. As long as it's valid Zola
+# markup, it should work.
+# [1]: https://ametrine.daudix.one/demo/#audio
+# note = "<small>anything Zola markup works here</small>"
 
-[extra.analytics]
-service = ""
+# Optional blocks left out on purpose: [extra.fediverse], [extra.analytics], [extra.debug].
+# See themes/ametrine/zola.toml if you ever want Mastodon comments or analytics.
