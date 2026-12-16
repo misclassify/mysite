@@ -9,7 +9,7 @@
 {%- endif -%}
 
 {%- if not section.extra.no_header -%}
-  {{- "# " ~ section.title | markdown | safe -}}
+  {{- ("# " ~ section.title) | markdown | safe -}}
 {%- endif -%}
 
 {{ section.content | safe }}
