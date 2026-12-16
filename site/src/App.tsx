@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Menu, X, ArrowUpRight, Mail } from "lucide-react";
-import Lenis from "lenis";
 import { ProgressiveBlur } from "./components/ui/progressive-blur";
-import { Gallery4, type Gallery4Item } from "./components/ui/gallery4";
 import { FaXTwitter, FaBluesky, FaYoutube, FaTwitch, FaDiscord } from "react-icons/fa6";
 
 // ─── usePrefersReducedMotion ───────────────────────────────────────────────
@@ -92,42 +90,10 @@ const BlurText: React.FC<BlurTextProps> = ({
 
 // ─── FadeIn ──────────────────────────────────────────────────────────────────
 
-const FadeIn: React.FC<{ children: React.ReactNode; className?: string; delay?: number }> = ({
-  children, className = "", delay = 0,
-}) => {
-  const [inView, setInView] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setInView(true); },
-      { threshold: 0.1 }
-    );
-    observer.observe(el);
-    return () => observer.unobserve(el);
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={
-        prefersReducedMotion
-          ? { opacity: inView ? 1 : 0, transition: `opacity 250ms ease ${delay}ms` }
-          : {
-              opacity: inView ? 1 : 0,
-              transform: inView ? "translateY(0)" : "translateY(30px)",
-              transition: `all 0.7s ease-out ${delay}ms`,
-            }
-      }
-    >
-      {children}
-    </div>
-  );
-};
+// Plain-CSS fade-in (see .fade-in in index.css); the delay prop is kept so call sites don't change.
+const FadeIn: React.FC<{ children: React.ReactNode; className?: string; delay?: number }> = ({ children, className = "" }) => (
+  <div className={`fade-in ${className}`}>{children}</div>
+);
 
 // ─── SectionHeading ──────────────────────────────────────────────────────────
 
@@ -195,14 +161,18 @@ const whatIDo = [
   },
 ];
 
-const projectItems: Gallery4Item[] = [
+// Add a banner with `cover: "/images/projects/<name>-cover.webp"`; without one the logo is blurred as the backdrop.
+// Add `server: "play.example.net"` to show a live player count (Minecraft Java/Bedrock, via mcsrvstat.us).
+type Project = { id: string; title: string; description: string; href: string; logo: string; cover?: string; server?: string };
+
+const projectItems: Project[] = [
   {
     id: "backstreets",
     title: "The Backstreets",
     description:
       "a welcoming, community-focused discord server built around connection and conversation. i manage structure, staffing, moderation, and events to keep it welcoming and inclusive.",
     href: "https://discord.gg/",
-    image:
+    logo:
       "/images/backstreets.webp",
   },
   {
@@ -211,7 +181,7 @@ const projectItems: Gallery4Item[] = [
     description:
       "i handle commission requests, client messages, and scheduling for nirblx. i make sure inquiries are organized, responses are quick, and project communication stays smooth and professional.",
     href: "https://discord.com/users/950616786657771600",
-    image:
+    logo:
       "/images/nirblx.webp",
   },
   {
@@ -220,7 +190,7 @@ const projectItems: Gallery4Item[] = [
     description:
       "a cross-play smp for the badboyhalo community. i worked with other admins to manage papermc setup, maintain plugins (including geysermc), optimize performance, and handle player support.",
     href: "https://twitter.com/ghostiesmp",
-    image:
+    logo:
       "/images/ghostiesmp.webp",
   },
 ];
@@ -358,43 +328,129 @@ const LatestPosts: React.FC<{
 
 const STATUS: Record<string, string> = { online: "#43b581", idle: "#faa61a", dnd: "#f04747", offline: "#747f8d" };
 
-// Live Discord status via Lanyard. Renders nothing if the API is unreachable.
-function useDiscordStatus(): string | null {
-  const [status, setStatus] = useState<string | null>(null);
+const TZ = "America/Los_Angeles";
+const DISCORD_ID = "787525664809943071";
+// Your Koito base URL (e.g. "https://koito.example.com"). Leave empty to fall back to Spotify via Discord.
+const KOITO_URL = "";
+
+type Lanyard = { discord_status: string; discord_user: { username: string }; spotify: { song: string; artist: string } | null };
+type Track = { title: string; artist: string; url?: string };
+
+function useLanyard(): Lanyard | null {
+  const [data, setData] = useState<Lanyard | null>(null);
   useEffect(() => {
     const c = new AbortController();
-    fetch("https://api.lanyard.rest/v1/users/787525664809943071", { signal: c.signal })
+    fetch(`https://api.lanyard.rest/v1/users/${DISCORD_ID}`, { signal: c.signal })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => { if (j?.success) setStatus(j.data.discord_status); })
+      .then((j) => { if (j?.success) setData(j.data); })
       .catch(() => {});
     return () => c.abort();
   }, []);
-  return status;
+  return data;
 }
+
+function useNowPlaying(fallback: Lanyard["spotify"] | undefined): Track | null {
+  const [track, setTrack] = useState<Track | null>(null);
+  useEffect(() => {
+    if (!KOITO_URL) return;
+    let alive = true;
+    const get = () =>
+      fetch(`${KOITO_URL}/apis/web/v1/now-playing`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (!alive) return;
+          setTrack(j?.currently_playing ? { title: j.track.title, artist: (j.track.artists ?? []).map((a: { name: string }) => a.name).join(", "), url: `${KOITO_URL}/track/${j.track.id}` } : null);
+        })
+        .catch(() => {});
+    get();
+    const t = setInterval(get, 30000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  return track ?? (fallback ? { title: fallback.song, artist: fallback.artist.replace(/;\s*/g, ", ") } : null);
+}
+
+function useClock(): string {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 15000);
+    return () => clearInterval(t);
+  }, []);
+  return now.toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).toLowerCase();
+}
+
+function usePlayers(server?: string): { online: number; max: number } | null {
+  const [players, setPlayers] = useState<{ online: number; max: number } | null>(null);
+  useEffect(() => {
+    if (!server) return;
+    const c = new AbortController();
+    fetch(`https://api.mcsrvstat.us/3/${server}`, { signal: c.signal })
+      .then((r) => r.json())
+      .then((j) => { if (j?.online && j.players) setPlayers({ online: j.players.online, max: j.players.max }); })
+      .catch(() => {});
+    return () => c.abort();
+  }, [server]);
+  return players;
+}
+
+// "Right now" strip: local time, Discord status, copyable username, now playing.
+const NowStrip: React.FC<{ border: string; muted: string }> = ({ border, muted }) => {
+  const lanyard = useLanyard();
+  const time = useClock();
+  const track = useNowPlaying(lanyard?.spotify);
+  const [copied, setCopied] = useState(false);
+  const status = lanyard?.discord_status;
+  const chip: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: "8px", padding: "6px 14px", borderRadius: "9999px", border: `1px solid ${border}`, fontSize: "13px", color: muted, background: "none", maxWidth: "100%" };
+  const copy = () => {
+    if (!lanyard) return;
+    navigator.clipboard.writeText(lanyard.discord_user.username).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {});
+  };
+  const trackText = track && `\u266a ${track.title} \u00b7 ${track.artist}`;
+  return (
+    <div className="fade-in" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px", marginTop: "16px" }}>
+      <span style={chip}>it's {time} for me</span>
+      {status && (
+        <span style={chip}>
+          <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: STATUS[status] ?? STATUS.offline }} />
+          {status === "dnd" ? "busy" : status} on discord
+        </span>
+      )}
+      {lanyard && (
+        <button type="button" onClick={copy} style={{ ...chip, cursor: "pointer" }} title="Copy my Discord username">
+          {copied ? "copied!" : `@${lanyard.discord_user.username}`}
+        </button>
+      )}
+      {track && (track.url
+        ? <a href={track.url} target="_blank" rel="noreferrer" style={{ ...chip, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{trackText}</a>
+        : <span style={{ ...chip, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{trackText}</span>)}
+    </div>
+  );
+};
+
+const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
+  const players = usePlayers(project.server);
+  return (
+    <a href={project.href} target="_blank" rel="noreferrer" className="proj">
+      <img className={project.cover ? "proj-cover" : "proj-cover proj-cover-fallback"} src={project.cover ?? project.logo} alt="" loading="lazy" />
+      <div className="proj-shade" />
+      <img className="proj-logo" src={project.logo} alt="" />
+      <ArrowUpRight className="proj-arrow" size={26} />
+      <div className="proj-info">
+        <h3>{project.title}</h3>
+        {players && <span className="proj-live">{"\u25cf"} {players.online}/{players.max} online</span>}
+        <p>{project.description}</p>
+      </div>
+    </a>
+  );
+};
 
 export default function App() {
   const [isDark, setIsDark] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const discord = useDiscordStatus();
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     document.documentElement.classList.add("dark");
-  }, []);
-
-  useEffect(() => {
-    // Respect the OS-level reduced-motion setting: skip the eased/hijacked
-    // scroll entirely and let the browser scroll natively.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-    return () => lenis.destroy();
   }, []);
 
   useEffect(() => {
@@ -429,7 +485,6 @@ export default function App() {
     { label: "HOME", href: "#hero" },
     { label: "PROJECTS", href: "#projects" },
     { label: "BLOG", href: "/blog/" },
-    { label: "LINKS", href: "#links" },
     { label: "CONTACT", href: "#contact" },
   ];
 
@@ -562,12 +617,7 @@ export default function App() {
           <p style={{ fontSize: "clamp(16px, 2.4vw, 19px)", lineHeight: 1.6, color: muted }}>
             community manager &amp; server admin. i build cozy corners of the internet :3
           </p>
-          {discord && (
-            <p style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginTop: "16px", padding: "6px 14px", borderRadius: "9999px", border: `1px solid ${cardBorder}`, fontSize: "13px", color: muted }}>
-              <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: STATUS[discord] ?? STATUS.offline }} />
-              {discord === "dnd" ? "busy" : discord} on discord
-            </p>
-          )}
+          <NowStrip border={cardBorder} muted={muted} />
           <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap", marginTop: "28px" }}>
             <a href="/blog/" className="pill-lift" style={{ padding: "14px 28px", borderRadius: "9999px", backgroundColor: "#7B9BF4", color: "#111", fontSize: "15px", fontWeight: 600 }}>Read the blog</a>
             <a href="#contact" className="pill-lift" style={{ padding: "14px 28px", borderRadius: "9999px", border: `1px solid ${muted}`, color: fg, fontSize: "15px", fontWeight: 600 }}>Say hi</a>
@@ -598,12 +648,12 @@ export default function App() {
       </section>
 
       {/* ── Projects ────────────────────────────────────────────── */}
-      <div id="projects">
-        <Gallery4
-          title="Projects"
-          items={projectItems}
-        />
-      </div>
+      <section id="projects" style={sectionStyle}>
+        <FadeIn><SectionHeading isDark={isDark}>PROJECTS</SectionHeading></FadeIn>
+        <div className="proj-row">
+          {projectItems.map((project) => <ProjectCard key={project.id} project={project} />)}
+        </div>
+      </section>
 
       {/* ── What I Do ───────────────────────────────────────────── */}
       <section id="skills" style={sectionStyle}>
@@ -618,58 +668,31 @@ export default function App() {
         </div>
       </section>
 
-      {/* ── Links ───────────────────────────────────────────────── */}
-      <section id="links" style={sectionStyle}>
-        <FadeIn>
-          <SectionHeading isDark={isDark}>LINKS</SectionHeading>
-        </FadeIn>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "16px", position: "relative" }}>
-          {links.map((link, i) => (
-            <FadeIn key={link.label} delay={i * 80}>
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="card-lift-sm"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "16px 20px",
-                  borderRadius: "12px",
-                  backgroundColor: cardBg,
-                  border: "1px solid var(--border)",
-                  color: fg,
-                  fontSize: "16px",
-                  fontWeight: 500,
-                }}
-              >
-                <span style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <span style={{ color: "#7B9BF4" }}>{link.icon}</span>
-                  {link.label}
-                </span>
-                <ArrowUpRight size={16} style={{ color: muted }} />
-              </a>
-            </FadeIn>
-          ))}
-
-        </div>
-      </section>
-
       {/* ── Contact ─────────────────────────────────────────────── */}
       <section id="contact" style={{ ...sectionStyle, borderTop: `1px solid ${cardBorder}` }}>
         <FadeIn><SectionHeading isDark={isDark}>GET IN TOUCH</SectionHeading></FadeIn>
         <p style={{ fontSize: "clamp(18px, 2.6vw, 24px)", lineHeight: 1.6, maxWidth: "620px", marginBottom: "24px" }}>
           building something new or fixing up an existing space? email me, or dm me on discord and i'll get back to you.
         </p>
-        <a href="mailto:misc@misclassify.org" className="pill-lift" style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "14px 28px", borderRadius: "12px", backgroundColor: "rgba(123,155,244,0.1)", border: "1px solid rgba(123,155,244,0.2)", color: "#7B9BF4", fontSize: "15px", fontWeight: 500 }}>
+        <button type="button" className="pill-lift" onClick={() => { window.location.href = "mailto:" + atob("bWlzY0BtaXNjbGFzc2lmeS5vcmc="); }} style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "14px 28px", borderRadius: "12px", backgroundColor: "rgba(123,155,244,0.1)", border: "1px solid rgba(123,155,244,0.2)", color: "#7B9BF4", fontSize: "15px", fontWeight: 500, cursor: "pointer" }}>
           <Mail size={18} />
-          misc@misclassify.org
-        </a>
+          email me
+        </button>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "20px" }}>
+          {links.map((link) => (
+            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="pill-lift" style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 18px", borderRadius: "9999px", border: `1px solid ${cardBorder}`, fontSize: "14px" }}>
+              {link.icon}
+              {link.label}
+            </a>
+          ))}
+        </div>
       </section>
 
       {/* ── Footer / colophon ───────────────────────────────────── */}
       <footer style={{ padding: "32px 24px", textAlign: "center", borderTop: `1px solid ${cardBorder}` }}>
+        <div style={{ display: "flex", justifyContent: "center", gap: "18px", marginBottom: "14px", color: muted }}>
+          {links.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noreferrer" aria-label={link.label} className="nav-link">{link.icon}</a>)}
+        </div>
         <p style={{ fontSize: "13px", lineHeight: 1.8, color: muted }}>
           &copy; 2026 misclassify · <a href="/blog/" className="nav-link">blog</a> · <a href="/blog/rss.xml" className="nav-link">rss</a>
           <br />built with react + zola
