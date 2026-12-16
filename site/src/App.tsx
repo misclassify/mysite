@@ -183,7 +183,6 @@ const projectItems: Project[] = [
     href: "https://discord.com/users/950616786657771600",
     logo:
       "/images/nirblx.webp",
-    cover: "/images/projects/nirblx-cover.webp",
   },
   {
     id: "ghostiesmp",
@@ -334,8 +333,10 @@ const DISCORD_ID = "787525664809943071";
 // Your Koito base URL (e.g. "https://koito.example.com"). Leave empty to fall back to Spotify via Discord.
 const KOITO_URL = "";
 
-type Lanyard = { discord_status: string; discord_user: { username: string }; spotify: { song: string; artist: string } | null };
-type Track = { title: string; artist: string; url?: string };
+type Lanyard = { discord_status: string; discord_user: { username: string }; spotify: { song: string; artist: string; album_art_url?: string } | null };
+type Track = { title: string; artist: string; url?: string; cover?: string; playing: boolean };
+const PREFERRED = "Discord"; // gets a star in the contact section
+const LAST_KEY = "last-track";
 
 function useLanyard(): Lanyard | null {
   const [data, setData] = useState<Lanyard | null>(null);
@@ -350,24 +351,35 @@ function useLanyard(): Lanyard | null {
   return data;
 }
 
-function useNowPlaying(fallback: Lanyard["spotify"] | undefined): Track | null {
-  const [track, setTrack] = useState<Track | null>(null);
+function useNowPlaying(spotify: Lanyard["spotify"] | undefined): Track | null {
+  const [koito, setKoito] = useState<Track | null>(null);
+  const [last, setLast] = useState<Track | null>(() => {
+    try { const v = localStorage.getItem(LAST_KEY); return v ? JSON.parse(v) : null; } catch { return null; }
+  });
   useEffect(() => {
     if (!KOITO_URL) return;
     let alive = true;
+    const abs = (u?: string) => (u ? (u.startsWith("http") ? u : `${KOITO_URL}${u}`) : undefined);
     const get = () =>
       fetch(`${KOITO_URL}/apis/web/v1/now-playing`)
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => {
           if (!alive) return;
-          setTrack(j?.currently_playing ? { title: j.track.title, artist: (j.track.artists ?? []).map((a: { name: string }) => a.name).join(", "), url: `${KOITO_URL}/track/${j.track.id}` } : null);
+          setKoito(j?.currently_playing ? { title: j.track.title, artist: (j.track.artists ?? []).map((a: { name: string }) => a.name).join(", "), url: `${KOITO_URL}/track/${j.track.id}`, cover: abs(j.track.image?.small), playing: true } : null);
         })
         .catch(() => {});
     get();
     const t = setInterval(get, 30000);
     return () => { alive = false; clearInterval(t); };
   }, []);
-  return track ?? (fallback ? { title: fallback.song, artist: fallback.artist.replace(/;\s*/g, ", ") } : null);
+  const live: Track | null = koito ?? (spotify ? { title: spotify.song, artist: spotify.artist.replace(/;\s*/g, ", "), cover: spotify.album_art_url, playing: true } : null);
+  useEffect(() => {
+    if (!live) return;
+    const saved = { ...live, playing: false };
+    setLast(saved);
+    try { localStorage.setItem(LAST_KEY, JSON.stringify(saved)); } catch { /* storage unavailable */ }
+  }, [live?.title, live?.artist]);
+  return live ?? last;
 }
 
 function useClock(): string {
@@ -393,10 +405,30 @@ function usePlayers(server?: string): { online: number; max: number } | null {
   return players;
 }
 
-// "Right now" strip: local time, Discord status, copyable username, now playing.
-const NowStrip: React.FC<{ border: string; muted: string }> = ({ border, muted }) => {
-  const lanyard = useLanyard();
-  const time = useClock();
+// Now-playing card: cover art, a disc that slides out and spins while playing, "last played" otherwise.
+const NowPlaying: React.FC<{ track: Track; border: string; muted: string }> = ({ track, border, muted }) => {
+  const body = (
+    <>
+      <span className="np-cover">
+        <span className="np-slide"><span className="np-disc" /></span>
+        {track.cover ? <img src={track.cover} alt="" width={64} height={64} /> : <span className="np-nocover" />}
+      </span>
+      <span className="np-text">
+        <small style={{ color: muted }}>{track.playing ? "Now playing" : "Last played"}</small>
+        <strong title={track.title}>{track.title}</strong>
+        <span title={track.artist} style={{ color: muted }}>{track.artist}</span>
+      </span>
+    </>
+  );
+  const cls = `np${track.playing ? " playing" : ""}${track.cover ? " has-cover" : ""}`;
+  const style = { border: `1px solid ${border}`, "--blurnail": track.cover ? `url("${track.cover}")` : "none" } as React.CSSProperties;
+  return track.url
+    ? <a className={cls} style={style} href={track.url} target="_blank" rel="noreferrer">{body}</a>
+    : <div className={cls} style={style}>{body}</div>;
+};
+
+// "Right now" strip: local time, Discord status, copyable username, and the now-playing card.
+const NowStrip: React.FC<{ border: string; muted: string; lanyard: Lanyard | null; time: string }> = ({ border, muted, lanyard, time }) => {
   const track = useNowPlaying(lanyard?.spotify);
   const [copied, setCopied] = useState(false);
   const status = lanyard?.discord_status;
@@ -405,25 +437,44 @@ const NowStrip: React.FC<{ border: string; muted: string }> = ({ border, muted }
     if (!lanyard) return;
     navigator.clipboard.writeText(lanyard.discord_user.username).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {});
   };
-  const trackText = track && `\u266a ${track.title} \u00b7 ${track.artist}`;
   return (
-    <div className="fade-in" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px", marginTop: "16px" }}>
-      <span style={chip}>it's {time} for me</span>
-      {status && (
-        <span style={chip}>
-          <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: STATUS[status] ?? STATUS.offline }} />
-          {status === "dnd" ? "busy" : status} on discord
-        </span>
-      )}
-      {lanyard && (
-        <button type="button" onClick={copy} style={{ ...chip, cursor: "pointer" }} title="Copy my Discord username">
-          {copied ? "copied!" : `@${lanyard.discord_user.username}`}
-        </button>
-      )}
-      {track && (track.url
-        ? <a href={track.url} target="_blank" rel="noreferrer" style={{ ...chip, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{trackText}</a>
-        : <span style={{ ...chip, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{trackText}</span>)}
+    <div className="fade-in" style={{ marginTop: "16px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px" }}>
+        <span style={chip}>it's {time} for me</span>
+        {status && (
+          <span style={chip}>
+            <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: STATUS[status] ?? STATUS.offline }} />
+            {status === "dnd" ? "busy" : status} on discord
+          </span>
+        )}
+        {lanyard && (
+          <button type="button" onClick={copy} style={{ ...chip, cursor: "pointer" }} title="Copy my Discord username">
+            {copied ? "copied!" : `@${lanyard.discord_user.username}`}
+          </button>
+        )}
+      </div>
+      {track && <NowPlaying track={track} border={border} muted={muted} />}
     </div>
+  );
+};
+
+// Contact sentence: "for me it's currently 9:41 pm and i'm [online]."
+const Presence: React.FC<{ time: string; status?: string; muted: string }> = ({ time, status, muted }) => {
+  const color = status ? STATUS[status] ?? STATUS.offline : null;
+  return (
+    <p style={{ fontSize: "15px", lineHeight: 1.8, color: muted, marginBottom: "20px" }}>
+      for me it's currently <strong>{time}</strong>
+      {color && (
+        <>
+          {" "}and i'm{" "}
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "2px 10px", borderRadius: "9999px", fontWeight: 600, color, backgroundColor: `${color}22` }}>
+            <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: color }} />
+            {status === "dnd" ? "busy" : status}
+          </span>
+        </>
+      )}
+      .
+    </p>
   );
 };
 
@@ -447,6 +498,8 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
 export default function App() {
   const [isDark, setIsDark] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const lanyard = useLanyard();
+  const clock = useClock();
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -618,7 +671,7 @@ export default function App() {
           <p style={{ fontSize: "clamp(16px, 2.4vw, 19px)", lineHeight: 1.6, color: muted }}>
             community manager &amp; server admin. i build cozy corners of the internet :3
           </p>
-          <NowStrip border={cardBorder} muted={muted} />
+          <NowStrip border={cardBorder} muted={muted} lanyard={lanyard} time={clock} />
           <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap", marginTop: "28px" }}>
             <a href="/blog/" className="pill-lift" style={{ padding: "14px 28px", borderRadius: "9999px", backgroundColor: "#7B9BF4", color: "#111", fontSize: "15px", fontWeight: 600 }}>Read the blog</a>
             <a href="#contact" className="pill-lift" style={{ padding: "14px 28px", borderRadius: "9999px", border: `1px solid ${muted}`, color: fg, fontSize: "15px", fontWeight: 600 }}>Say hi</a>
@@ -675,6 +728,7 @@ export default function App() {
         <p style={{ fontSize: "clamp(18px, 2.6vw, 24px)", lineHeight: 1.6, maxWidth: "620px", marginBottom: "24px" }}>
           building something new or fixing up an existing space? email me, or dm me on discord and i'll get back to you.
         </p>
+        <Presence time={clock} status={lanyard?.discord_status} muted={muted} />
         <button type="button" className="pill-lift" onClick={() => { window.location.href = "mailto:" + atob("bWlzY0BtaXNjbGFzc2lmeS5vcmc="); }} style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "14px 28px", borderRadius: "12px", backgroundColor: "rgba(123,155,244,0.1)", border: "1px solid rgba(123,155,244,0.2)", color: "#7B9BF4", fontSize: "15px", fontWeight: 500, cursor: "pointer" }}>
           <Mail size={18} />
           email me
@@ -684,6 +738,7 @@ export default function App() {
             <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="pill-lift" style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 18px", borderRadius: "9999px", border: `1px solid ${cardBorder}`, fontSize: "14px" }}>
               {link.icon}
               {link.label}
+              {link.label === PREFERRED && <span title="my favorite way to reach me" style={{ color: "#7B9BF4" }}>★</span>}
             </a>
           ))}
         </div>
