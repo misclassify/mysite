@@ -335,7 +335,6 @@ const KOITO_URL = "";
 
 type Lanyard = { discord_status: string; discord_user: { username: string }; spotify: { song: string; artist: string; album_art_url?: string } | null };
 type Track = { title: string; artist: string; url?: string; cover?: string; playing: boolean };
-const PREFERRED = "Discord"; // gets a star in the contact section
 const LAST_KEY = "last-track";
 
 function useLanyard(): Lanyard | null {
@@ -430,16 +429,11 @@ const NowPlaying: React.FC<{ track: Track; border: string; muted: string }> = ({
 // "Right now" strip: local time, Discord status, copyable username, and the now-playing card.
 const NowStrip: React.FC<{ border: string; muted: string; lanyard: Lanyard | null; time: string }> = ({ border, muted, lanyard, time }) => {
   const track = useNowPlaying(lanyard?.spotify);
-  const [copied, setCopied] = useState(false);
   const status = lanyard?.discord_status;
-  const chip: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: "8px", padding: "6px 14px", borderRadius: "9999px", border: `1px solid ${border}`, fontSize: "13px", color: muted, background: "none", maxWidth: "100%" };
-  const copy = () => {
-    if (!lanyard) return;
-    navigator.clipboard.writeText(lanyard.discord_user.username).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {});
-  };
+  const chip: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: "8px", padding: "6px 14px", borderRadius: "9999px", border: `1px solid ${border}`, fontSize: "13px", color: muted, background: "none", maxWidth: "100%", justifyContent: "center" };
   return (
     <div className="fade-in" style={{ marginTop: "16px" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px" }}>
+      <div className="now-chips">
         <span style={chip}>it's {time} for me</span>
         {status && (
           <span style={chip}>
@@ -448,33 +442,13 @@ const NowStrip: React.FC<{ border: string; muted: string; lanyard: Lanyard | nul
           </span>
         )}
         {lanyard && (
-          <button type="button" onClick={copy} style={{ ...chip, cursor: "pointer" }} title="Copy my Discord username">
-            {copied ? "copied!" : `@${lanyard.discord_user.username}`}
-          </button>
+          <a href={`https://discord.com/users/${DISCORD_ID}`} target="_blank" rel="noreferrer" style={chip} title="Open my Discord profile">
+            @{lanyard.discord_user.username}
+          </a>
         )}
       </div>
       {track && <NowPlaying track={track} border={border} muted={muted} />}
     </div>
-  );
-};
-
-// Contact sentence: "for me it's currently 9:41 pm and i'm [online]."
-const Presence: React.FC<{ time: string; status?: string; muted: string }> = ({ time, status, muted }) => {
-  const color = status ? STATUS[status] ?? STATUS.offline : null;
-  return (
-    <p style={{ fontSize: "15px", lineHeight: 1.8, color: muted, marginBottom: "20px" }}>
-      for me it's currently <strong>{time}</strong>
-      {color && (
-        <>
-          {" "}and i'm{" "}
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "2px 10px", borderRadius: "9999px", fontWeight: 600, color, backgroundColor: `${color}22` }}>
-            <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: color }} />
-            {status === "dnd" ? "busy" : status}
-          </span>
-        </>
-      )}
-      .
-    </p>
   );
 };
 
@@ -496,16 +470,28 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
 };
 
 export default function App() {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const lanyard = useLanyard();
   const clock = useClock();
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
+  // Follow the device appearance setting (and react if it changes).
   useEffect(() => {
-    document.documentElement.classList.add("dark");
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => setIsDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
+
+  useEffect(() => {
+    const page = isDark ? "#121212" : "#f8f8f8";
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    document.documentElement.style.backgroundColor = page;
+    document.body.style.backgroundColor = page;
+  }, [isDark]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -523,12 +509,6 @@ export default function App() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isMenuOpen]);
 
-  const toggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-  };
-
   const bg = isDark ? "#121212" : "#f8f8f8";
   const fg = isDark ? "#fff" : "#111";
   const muted = isDark ? "#888" : "#666";
@@ -545,7 +525,7 @@ export default function App() {
   const sectionStyle: React.CSSProperties = {
     maxWidth: "1200px",
     margin: "0 auto",
-    padding: "120px 24px",
+    padding: "clamp(44px, 6vw, 80px) 24px",
   };
 
   return (
@@ -630,27 +610,6 @@ export default function App() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            aria-pressed={isDark}
-            className="interactive"
-            style={{
-              position: "relative", width: "64px", height: "32px", borderRadius: "9999px",
-              backgroundColor: isDark ? "#222" : "#ddd",
-              transition: "background-color 0.3s, transform 150ms cubic-bezier(0.16, 1, 0.3, 1)",
-            }}
-          >
-            <div
-              className="theme-knob"
-              style={{
-                position: "absolute", top: "4px", left: "4px", width: "24px", height: "24px",
-                borderRadius: "9999px", backgroundColor: isDark ? "#fff" : "#111",
-                transform: isDark ? "translateX(32px)" : "translateX(0)", transition: "transform 0.3s",
-              }}
-            />
-          </button>
         </nav>
       </header>
 
@@ -717,6 +676,10 @@ export default function App() {
             <div key={item.title}>
               <h3 style={{ fontSize: "20px", fontWeight: 600, color: "#7B9BF4", marginBottom: "8px" }}>{item.title}</h3>
               <p style={{ fontSize: "15px", lineHeight: 1.7, color: muted }}>{item.description}</p>
+              <ul style={{ margin: "12px 0", paddingLeft: "18px", fontSize: "14px", lineHeight: 1.7, color: muted, listStyle: "disc" }}>
+                {item.bullets.map((b) => <li key={b}>{b}</li>)}
+              </ul>
+              <p style={{ fontSize: "14px", lineHeight: 1.7, fontStyle: "italic", color: muted }}>{item.note}</p>
             </div>
           ))}
         </div>
@@ -728,17 +691,15 @@ export default function App() {
         <p style={{ fontSize: "clamp(18px, 2.6vw, 24px)", lineHeight: 1.6, maxWidth: "620px", marginBottom: "24px" }}>
           building something new or fixing up an existing space? email me, or dm me on discord and i'll get back to you.
         </p>
-        <Presence time={clock} status={lanyard?.discord_status} muted={muted} />
-        <button type="button" className="pill-lift" onClick={() => { window.location.href = "mailto:" + atob("bWlzY0BtaXNjbGFzc2lmeS5vcmc="); }} style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "14px 28px", borderRadius: "12px", backgroundColor: "rgba(123,155,244,0.1)", border: "1px solid rgba(123,155,244,0.2)", color: "#7B9BF4", fontSize: "15px", fontWeight: 500, cursor: "pointer" }}>
+        <button type="button" className="pill-lift contact-email" onClick={() => { window.location.href = "mailto:" + atob("bWlzY0BtaXNjbGFzc2lmeS5vcmc="); }} style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "14px 28px", borderRadius: "12px", backgroundColor: "rgba(123,155,244,0.1)", border: "1px solid rgba(123,155,244,0.2)", color: "#7B9BF4", fontSize: "15px", fontWeight: 500, cursor: "pointer" }}>
           <Mail size={18} />
           email me
         </button>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "20px" }}>
-          {links.map((link) => (
+        <div className="contact-links">
+          {links.filter((link) => link.label !== "Discord").map((link) => (
             <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="pill-lift" style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 18px", borderRadius: "9999px", border: `1px solid ${cardBorder}`, fontSize: "14px" }}>
               {link.icon}
               {link.label}
-              {link.label === PREFERRED && <span title="my favorite way to reach me" style={{ color: "#7B9BF4" }}>★</span>}
             </a>
           ))}
         </div>
@@ -746,9 +707,6 @@ export default function App() {
 
       {/* ── Footer / colophon ───────────────────────────────────── */}
       <footer style={{ padding: "32px 24px", textAlign: "center", borderTop: `1px solid ${cardBorder}` }}>
-        <div style={{ display: "flex", justifyContent: "center", gap: "18px", marginBottom: "14px", color: muted }}>
-          {links.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noreferrer" aria-label={link.label} className="nav-link">{link.icon}</a>)}
-        </div>
         <p style={{ fontSize: "13px", lineHeight: 1.8, color: muted }}>
           &copy; 2026 misclassify · <a href="/blog/" className="nav-link">blog</a> · <a href="/blog/rss.xml" className="nav-link">rss</a>
           <br />built with react + zola
