@@ -695,18 +695,15 @@ export default function App() {
           <Mail size={18} />
           email me
         </button>
-        <div className="contact-links">
-          {links.filter((link) => link.label !== "Discord").map((link) => (
-            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="pill-lift" style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 18px", borderRadius: "9999px", border: `1px solid ${cardBorder}`, fontSize: "14px" }}>
-              {link.icon}
-              {link.label}
-            </a>
-          ))}
-        </div>
       </section>
 
       {/* ── Footer / colophon ───────────────────────────────────── */}
       <footer style={{ padding: "32px 24px", textAlign: "center", borderTop: `1px solid ${cardBorder}` }}>
+        <div className="footer-icons" style={{ color: muted }}>
+          {links.filter((link) => link.label !== "Discord").map((link) => (
+            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" aria-label={link.label} className="nav-link">{link.icon}</a>
+          ))}
+        </div>
         <p style={{ fontSize: "13px", lineHeight: 1.8, color: muted }}>
           &copy; 2026 misclassify · <a href="/blog/" className="nav-link">blog</a> · <a href="/blog/rss.xml" className="nav-link">rss</a>
           <br />built with react + zola
