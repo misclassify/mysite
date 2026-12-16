@@ -183,6 +183,7 @@ const projectItems: Project[] = [
     href: "https://discord.com/users/950616786657771600",
     logo:
       "/images/nirblx.webp",
+    cover: "/images/projects/nirblx-cover.webp",
   },
   {
     id: "ghostiesmp",
