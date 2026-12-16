@@ -97,6 +97,7 @@ links = [
   { url = "@/_index.md", name = "Blog", icon = "newspaper" },
   { url = "@/about/_index.md", name = "About", icon = "user" },
 ]
+show_feed = true
 
 [extra.footer]
 # Set to false to disable copyright text, or set to anything else to use it as
