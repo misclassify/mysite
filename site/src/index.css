@@ -258,3 +258,18 @@ img {
 .np-text span { font-size: 13px; }
 @keyframes np-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .np-disc { animation: none; } .np-slide { transition: none; } }
+
+/* ── Hero chips + contact layout ── */
+.now-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; margin: 0 auto; }
+.now-chips > :last-child { grid-column: 1 / -1; }
+.now-chips > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contact-email { display: flex !important; justify-content: center; width: 100%; max-width: 460px; }
+.contact-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 460px; margin-top: 12px; }
+.contact-links a { justify-content: center; }
+@media (min-width: 600px) {
+  .now-chips { grid-template-columns: repeat(3, auto); justify-content: center; max-width: none; }
+  .now-chips > :last-child { grid-column: auto; }
+}
+/* Keep the page background correct even below the content (no white strip) */
+html { background: #121212; }
+@media (prefers-color-scheme: light) { html { background: #f8f8f8; } }
