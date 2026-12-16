@@ -14,6 +14,15 @@ if [ "${VERCEL_ENV:-}" = "preview" ]; then
   (cd blog && zola build --base-url /blog/ --output-dir ../site/dist/blog --force)
 else
   (cd blog && zola build --output-dir ../site/dist/blog --force)
+
+  # Root sitemap.xml: the homepage plus every blog URL from Zola's sitemap (skipping /page/N pagination).
+  {
+    echo '<?xml version="1.0" encoding="UTF-8"?>'
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    echo '  <url><loc>https://misclassify.org/</loc></url>'
+    awk '/<url>/{b=""} {b=b $0 "\n"} /<\/url>/{ if (b !~ /\/blog\/page\//) printf "%s", b }' site/dist/blog/sitemap.xml
+    echo '</urlset>'
+  } > site/dist/sitemap.xml
 fi
 
 echo "Done. Deploy site/dist"
