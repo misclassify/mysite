@@ -330,8 +330,7 @@ const STATUS: Record<string, string> = { online: "#43b581", idle: "#faa61a", dnd
 
 const TZ = "America/Los_Angeles";
 const DISCORD_ID = "787525664809943071";
-// Your Koito base URL (e.g. "https://koito.example.com"). Leave empty to fall back to Spotify via Discord.
-const KOITO_URL = "";
+const KOITO_URL = "https://koito.misclassify.org";
 
 type Lanyard = { discord_status: string; discord_user: { username: string }; spotify: { song: string; artist: string; album_art_url?: string } | null };
 type Track = { title: string; artist: string; url?: string; cover?: string; playing: boolean };
