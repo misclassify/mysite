@@ -332,7 +332,7 @@ const TZ = "America/Los_Angeles";
 const DISCORD_ID = "787525664809943071";
 const KOITO_URL = "https://koito.misclassify.org";
 
-type Lanyard = { discord_status: string; discord_user: { username: string }; spotify: { song: string; artist: string; album_art_url?: string } | null };
+type Lanyard = { discord_status: string; discord_user: { username: string } };
 type Track = { title: string; artist: string; url?: string; cover?: string; playing: boolean };
 const LAST_KEY = "last-track";
 
@@ -349,7 +349,7 @@ function useLanyard(): Lanyard | null {
   return data;
 }
 
-function useNowPlaying(spotify: Lanyard["spotify"] | undefined): Track | null {
+function useNowPlaying(): Track | null {
   const [koito, setKoito] = useState<Track | null>(null);
   const [last, setLast] = useState<Track | null>(() => {
     try { const v = localStorage.getItem(LAST_KEY); return v ? JSON.parse(v) : null; } catch { return null; }
@@ -370,7 +370,7 @@ function useNowPlaying(spotify: Lanyard["spotify"] | undefined): Track | null {
     const t = setInterval(get, 30000);
     return () => { alive = false; clearInterval(t); };
   }, []);
-  const live: Track | null = koito ?? (spotify ? { title: spotify.song, artist: spotify.artist.replace(/;\s*/g, ", "), cover: spotify.album_art_url, playing: true } : null);
+  const live: Track | null = koito;
   useEffect(() => {
     if (!live) return;
     const saved = { ...live, playing: false };
@@ -427,7 +427,7 @@ const NowPlaying: React.FC<{ track: Track; border: string; muted: string }> = ({
 
 // "Right now" strip: local time, Discord status, copyable username, and the now-playing card.
 const NowStrip: React.FC<{ border: string; muted: string; lanyard: Lanyard | null; time: string }> = ({ border, muted, lanyard, time }) => {
-  const track = useNowPlaying(lanyard?.spotify);
+  const track = useNowPlaying();
   const status = lanyard?.discord_status;
   const chip: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: "8px", padding: "6px 14px", borderRadius: "9999px", border: `1px solid ${border}`, fontSize: "13px", color: muted, background: "none", maxWidth: "100%", justifyContent: "center" };
   return (
